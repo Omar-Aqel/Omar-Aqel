@@ -1,20 +1,10 @@
 {
   "login": "Omar-Aqel",
   "name": "Omar Aqel",
-  "role": "Software Engineering Student",
+  "role": "Software engineering student",
   "location": "Jerusalem, Israel",
-  "headline": "Final-year B.Sc. student at Azrieli College of Engineering. I build systems in C and Python, and full-stack products with React and Firebase.",
-  "header_chips": [
-    "Java",
-    "C / C++",
-    "Python",
-    "React",
-    "Firebase"
-  ],
-  "terminal_title": "omar@jce: ~/ai-cluster-scheduler",
-  "terminal_command": "python simulate.py --policy rl --baselines fifo,sjf,greedy,easy",
+  "headline": "I build systems in C and Python, and full-stack products with React and Firebase. My graduation project trains a reinforcement-learning agent to schedule jobs on a CPU/GPU cluster.",
   "summary": "Final-year Software Engineering student with hands-on experience in Java, C/C++ and Python, and in full-stack web development with React and Firebase. I co-developed a web platform that a non-profit organization uses in production, and I'm currently building an AI-based scheduler for computing clusters.",
-  "summary_note": "Small teams, ambitious ideas, and useful collaborations.",
   "facts": [
     [
       "Based in",
@@ -22,15 +12,11 @@
     ],
     [
       "Studying",
-      "B.Sc. Software Engineering, JCE · 2024 – 2027"
-    ],
-    [
-      "Studying now",
-      "Parallel & Distributed Computing"
+      "B.Sc. Software Engineering, Azrieli College of Engineering (JCE), 2024 – 2027"
     ],
     [
       "Languages",
-      "Arabic (native) · Hebrew (fluent) · English (professional)"
+      "Arabic (native), Hebrew (fluent), English (professional)"
     ]
   ],
   "links": {
@@ -38,10 +24,16 @@
     "linkedin": "https://www.linkedin.com/in/omar-aqel-710328343/",
     "email": "Omaraqel253@gmail.com"
   },
-  "now": {
-    "title": "AI Cluster Scheduler",
-    "detail": "RL agent for CPU/GPU job scheduling"
-  },
+  "now": [
+    [
+      "Building",
+      "AI Cluster Scheduler, an RL agent for CPU/GPU job scheduling (graduation project)"
+    ],
+    [
+      "Studying",
+      "Parallel & Distributed Computing"
+    ]
+  ],
   "projects": [
     {
       "slug": "ai-cluster-scheduler",
@@ -188,5 +180,6 @@
   "closing": "I enjoy working with people who care about the details, share the context, and ship something useful.",
   "exclude_repos": [
     "Omar-Aqel"
-  ]
+  ],
+  "hero_caption": "Illustration of my graduation project, the AI Cluster Scheduler"
 }
