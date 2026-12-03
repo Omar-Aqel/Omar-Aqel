@@ -437,7 +437,8 @@ def trail_card(weeks, total, current, longest):
     w, h = 900, 236
     c = Card(w, h)
     c.text(30, 40, f"{fmt(total)} contributions in the last year", "semi", 15)
-    c.text(w - 30, 40, f"Current streak {plural(current, 'day')}  ·  longest {longest}", "sans", 12.5, C["soft"], "end")
+    right = f"Current streak {plural(current, 'day')}  ·  longest {longest}" if current else f"{plural(active, 'active day')}  ·  longest streak {longest}"
+    c.text(w - 30, 40, right, "sans", 12.5, C["soft"], "end")
     s, g = 12.5, 3.3
     cols = len(weeks)
     x0 = (w - (cols * (s + g) - g)) / 2
@@ -664,14 +665,19 @@ def main():
         projects.append(p)
 
     now = CFG.get("now", {})
-    status = f"→ {fmt(total)} contributions this year · {plural(u['repositories']['totalCount'], 'public repo')} · {current}-day streak"
+    streak_txt = f"{current}-day streak" if current else plural(active, "active day")
+    status = f"→ {fmt(total)} contributions this year · {plural(u['repositories']['totalCount'], 'public repo')} · {streak_txt}"
+    if current:
+        streak_item = ("Contribution streak", plural(current, "day"), f"Longest {longest} · {active} active days this year", True)
+    else:
+        streak_item = ("Active this year", plural(active, "day"), f"Longest streak {plural(longest, 'day')}", True)
     cards = {
         "header.svg": header_card(u, avatar),
         "terminal.svg": terminal_card(status),
         "now.svg": now_card([
             ("Building", now.get("title", "—"), now.get("detail", ""), False),
             ("Latest push", latest["name"] if latest else "—", ago(latest["pushedAt"]) if latest else "", True),
-            ("Contribution streak", plural(current, "day"), f"Longest {longest} · {active} active days this year", True),
+            streak_item,
         ]),
         "skills.svg": skills_card(CFG["skills"], langs),
         "stats.svg": stats_card([
