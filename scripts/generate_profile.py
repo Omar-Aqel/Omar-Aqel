@@ -433,7 +433,7 @@ def stats_card(tiles):
     return c.render()
 
 
-def trail_card(weeks, total, current, longest):
+def trail_card(weeks, total, current, longest, active):
     w, h = 900, 236
     c = Card(w, h)
     c.text(30, 40, f"{fmt(total)} contributions in the last year", "semi", 15)
@@ -684,7 +684,7 @@ def main():
             (fmt(total), "Contributions"), (fmt(cc["totalCommitContributions"]), "Commits"),
             (fmt(cc["totalPullRequestContributions"]), "Pull requests"), (fmt(active), "Active days"),
             (fmt(stars), "Stars"), (fmt(u["followers"]["totalCount"]), "Followers")]),
-        "trail.svg": trail_card(cal["weeks"], total, current, longest),
+        "trail.svg": trail_card(cal["weeks"], total, current, longest, active),
     }
     for i, p in enumerate(projects):
         cards[f"projects/{p['slug']}.svg"] = project_card(p, i)
