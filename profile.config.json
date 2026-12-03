@@ -1,0 +1,192 @@
+{
+  "login": "Omar-Aqel",
+  "name": "Omar Aqel",
+  "role": "Software Engineering Student",
+  "location": "Jerusalem, Israel",
+  "headline": "Final-year B.Sc. student at Azrieli College of Engineering. I build systems in C and Python, and full-stack products with React and Firebase.",
+  "header_chips": [
+    "Java",
+    "C / C++",
+    "Python",
+    "React",
+    "Firebase"
+  ],
+  "terminal_title": "omar@jce: ~/ai-cluster-scheduler",
+  "terminal_command": "python simulate.py --policy rl --baselines fifo,sjf,greedy,easy",
+  "summary": "Final-year Software Engineering student with hands-on experience in Java, C/C++ and Python, and in full-stack web development with React and Firebase. I co-developed a web platform that a non-profit organization uses in production, and I'm currently building an AI-based scheduler for computing clusters.",
+  "summary_note": "Small teams, ambitious ideas, and useful collaborations.",
+  "facts": [
+    [
+      "Based in",
+      "Jerusalem, Israel"
+    ],
+    [
+      "Studying",
+      "B.Sc. Software Engineering, JCE · 2024 – 2027"
+    ],
+    [
+      "Studying now",
+      "Parallel & Distributed Computing"
+    ],
+    [
+      "Languages",
+      "Arabic (native) · Hebrew (fluent) · English (professional)"
+    ]
+  ],
+  "links": {
+    "github": "https://github.com/Omar-Aqel",
+    "linkedin": "https://www.linkedin.com/in/omar-aqel-710328343/",
+    "email": "Omaraqel253@gmail.com"
+  },
+  "now": {
+    "title": "AI Cluster Scheduler",
+    "detail": "RL agent for CPU/GPU job scheduling"
+  },
+  "projects": [
+    {
+      "slug": "ai-cluster-scheduler",
+      "title": "AI Cluster Scheduler",
+      "kind": "Graduation project",
+      "period": "2026 – Present",
+      "status": "In progress",
+      "summary": "A CPU/GPU cluster simulator built on real job traces to train an RL scheduler. Two-person team.",
+      "stack": [
+        "Python",
+        "Reinforcement learning"
+      ],
+      "bullets": [
+        "Simulator of a heterogeneous CPU/GPU cluster, modeled as a Markov decision process and driven by real job traces from the college's computing cluster.",
+        "Baseline policies (FIFO, SJF, type-aware Greedy, EASY Backfilling) behind a shared policy interface.",
+        "Evaluation across multiple random seeds, reporting makespan, waiting time and slowdown with 95% confidence intervals; automated tests with pytest.",
+        "Next phase: a deep RL agent (Deep Q-Learning, PUCT) benchmarked against the baselines.",
+        "The repository is private for now. Code and a demo are available on request."
+      ],
+      "private": true
+    },
+    {
+      "slug": "mitchabrim",
+      "title": "Mitchabrim",
+      "kind": "Non-profit web platform",
+      "period": "Jan – Jul 2026",
+      "status": "Live",
+      "summary": "Public site, admin portal and volunteer portal for a non-profit that reduces isolation among the elderly. Team of five.",
+      "stack": [
+        "React",
+        "JavaScript",
+        "Firebase"
+      ],
+      "link": "https://mitchabrim-jce2026.web.app/",
+      "bullets": [
+        "Production platform with a public website, an admin portal and a volunteer portal, built by a 5-member team.",
+        "Financial management module: income and expense tracking by funding source, filters, autocomplete, receipt uploads to Cloud Storage and a negative-balance alert.",
+        "Media gallery with upload, inline metadata editing and filtering.",
+        "Admin dashboard connected to live Firestore data, plus an accessibility widget."
+      ],
+      "code": "https://github.com/jce-kehila-2026/kehila2026-Mitchabrim"
+    },
+    {
+      "slug": "graph-simulator",
+      "title": "Multi-Process Graph Simulator",
+      "kind": "Operating Systems",
+      "period": "2026",
+      "status": "Open source",
+      "repo": "OS_Project_2026",
+      "summary": "Travelers move along Dijkstra shortest paths as separate processes, shown live in a raylib GUI. Team of four.",
+      "stack": [
+        "C",
+        "POSIX",
+        "Linux",
+        "raylib"
+      ],
+      "bullets": [
+        "Each traveler runs as its own process (fork, signals, waitpid) and reports over non-blocking pipes.",
+        "POSIX semaphores in shared memory (mmap) enforce one traveler per node.",
+        "User-space scheduler comparing FCFS and SJF for waiting time and starvation."
+      ]
+    },
+    {
+      "slug": "nizam",
+      "title": "Nizam",
+      "kind": "Personal desktop app",
+      "period": "2026",
+      "status": "Releases",
+      "repo": "Nizam-App",
+      "summary": "A bilingual Arabic/English productivity app (tasks, expenses, calendar, habits) that works fully offline.",
+      "stack": [
+        "React",
+        "Electron",
+        "Windows"
+      ],
+      "bullets": [
+        "Bilingual Arabic/English productivity app covering tasks, expenses, calendar and habits, running fully offline.",
+        "Windows installer with automatic background updates through GitHub Releases."
+      ]
+    }
+  ],
+  "education": {
+    "degree": "B.Sc. Software Engineering",
+    "school": "Azrieli College of Engineering, Jerusalem",
+    "period": "2024 – 2027 (expected)",
+    "highlights": [
+      [
+        "Top grades",
+        "Programming over the Internet (100), Mathematical Logic (100), Software Systems Security (95), Software Project Management (94)"
+      ],
+      [
+        "Coursework",
+        "Operating Systems, Algorithms, Data Structures, Databases, Machine Learning"
+      ]
+    ]
+  },
+  "skills": [
+    [
+      "Programming",
+      [
+        "Java",
+        "C",
+        "C++",
+        "Python",
+        "JavaScript",
+        "SQL",
+        "HTML/CSS"
+      ]
+    ],
+    [
+      "Web & Cloud",
+      [
+        "React",
+        "Node.js",
+        "Firebase",
+        "Firestore",
+        "Authentication",
+        "Storage",
+        "Hosting"
+      ]
+    ],
+    [
+      "Systems & Tools",
+      [
+        "Linux",
+        "POSIX / IPC",
+        "Git",
+        "GitHub",
+        "pytest",
+        "Jupyter",
+        "IntelliJ IDEA",
+        "CLion"
+      ]
+    ]
+  ],
+  "volunteering": [
+    {
+      "role": "Youth Mentor",
+      "org": "Perach Project",
+      "period": "2025 – 2026",
+      "detail": "Mentored two school students, including special-needs support, for a full year (about 4 hours a week)."
+    }
+  ],
+  "closing": "I enjoy working with people who care about the details, share the context, and ship something useful.",
+  "exclude_repos": [
+    "Omar-Aqel"
+  ]
+}
