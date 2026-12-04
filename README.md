@@ -17,14 +17,14 @@ Final-year Software Engineering student in Jerusalem. I co-built a web platform 
 <tr><td><b>Based in</b></td><td>Jerusalem, Israel</td></tr>
 <tr><td><b>Studying</b></td><td>B.Sc. Software Engineering, Azrieli College of Engineering (JCE), 2024 – 2027</td></tr>
 <tr><td><b>Languages</b></td><td>Arabic (native), Hebrew (fluent), English (professional)</td></tr>
-<tr><td><b>On GitHub</b></td><td><a href="https://github.com/Omar-Aqel?tab=repositories">5 public repositories</a>, 188 contributions and 37 active days in the last year</td></tr>
+<tr><td><b>On GitHub</b></td><td><a href="https://github.com/Omar-Aqel?tab=repositories">5 public repositories</a>, 191 contributions and 37 active days in the last year</td></tr>
 </table>
 
 ## Right now
 
 - **Building:** AI Cluster Scheduler, an RL agent for CPU/GPU job scheduling (graduation project)
 - **Studying:** Parallel & Distributed Computing
-- **Latest push:** [customer-churn-ml](https://github.com/Omar-Aqel/customer-churn-ml), today
+- **Latest push:** [Nizam-App](https://github.com/Omar-Aqel/Nizam-App), today
 
 ## Projects
 
