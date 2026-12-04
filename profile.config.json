@@ -3,8 +3,8 @@
   "name": "Omar Aqel",
   "role": "Software engineering student",
   "location": "Jerusalem, Israel",
-  "headline": "I build systems in C and Python, machine learning models with scikit-learn, web products with React and Firebase, and test automation in Java. My graduation project trains an RL agent to schedule jobs on a CPU/GPU cluster.",
-  "summary": "Final-year Software Engineering student with hands-on experience in Java, C/C++ and Python: machine learning with scikit-learn and FastAPI, full-stack web development with React and Firebase, and test automation with JUnit, REST Assured and Selenium. I co-developed a web platform that a non-profit organization uses in production, built an end-to-end churn prediction model that explains each of its predictions, and I'm currently building an AI-based scheduler for computing clusters.",
+  "headline": "I build systems in C, machine learning models in Python, and full-stack products with React and Firebase. My graduation project teaches an RL agent to schedule cluster jobs.",
+  "summary": "Final-year Software Engineering student in Jerusalem. I co-built a web platform that a non-profit uses every day, built an end-to-end churn model that explains each of its predictions, and I'm now building a reinforcement-learning scheduler for computing clusters.",
   "facts": [
     [
       "Based in",
@@ -36,87 +36,6 @@
   ],
   "projects": [
     {
-      "slug": "customer-churn-ml",
-      "title": "Customer Churn Prediction",
-      "kind": "Machine learning project",
-      "period": "2026",
-      "status": "Open source",
-      "repo": "customer-churn-ml",
-      "wide": true,
-      "summary": "Predicts which customers will cancel and why, served through a FastAPI service and a Streamlit app.",
-      "stack": [
-        "Python",
-        "scikit-learn",
-        "XGBoost",
-        "SHAP",
-        "FastAPI",
-        "Streamlit"
-      ],
-      "figures": {
-        "title": "Leavers caught of 374, by threshold",
-        "rows": [
-          [
-            "0.50",
-            296
-          ],
-          [
-            "0.32",
-            345
-          ]
-        ]
-      },
-      "bullets": [
-        "Cleans the IBM Telco dataset (7,043 customers, 26.5% churn) and adds tenure, spend and service features inside one scikit-learn pipeline.",
-        "Compares Logistic Regression, Random Forest and XGBoost with 5-fold cross-validation; they tie within the CV noise, so it ships the simplest model within one standard error (test ROC-AUC 0.842).",
-        "Tunes the decision threshold for F2 on out-of-fold predictions: recall on held-out customers rises from 79% to 92%.",
-        "Explains every prediction with SHAP, grouped back to business features, and turns the top drivers into retention actions.",
-        "FastAPI service with validated requests, a three-page Streamlit app, 22 pytest tests, Docker and CI on GitHub Actions."
-      ]
-    },
-    {
-      "slug": "bookstore-qa-automation",
-      "title": "Bookstore QA Automation",
-      "kind": "Test automation framework",
-      "period": "2026",
-      "status": "Open source",
-      "repo": "bookstore-qa-automation",
-      "wide": true,
-      "link": "https://omar-aqel.github.io/bookstore-qa-automation/",
-      "link_label": "Test report",
-      "summary": "A Java test framework and the small online bookstore it tests. Unit, API and UI tests run in CI on every push.",
-      "stack": [
-        "Java",
-        "JUnit 5",
-        "REST Assured",
-        "Selenium",
-        "GitHub Actions"
-      ],
-      "figures": {
-        "title": "125 automated tests",
-        "rows": [
-          [
-            "unit",
-            32
-          ],
-          [
-            "api",
-            77
-          ],
-          [
-            "ui",
-            16
-          ]
-        ]
-      },
-      "bullets": [
-        "125 automated tests at three levels: JUnit 5 and Mockito for the business rules, REST Assured with JSON Schema for every API endpoint, and Selenium 4 with the Page Object Model for the browser.",
-        "Data-driven boundary tests from CSV files: quantity and stock limits, coupon minimums and rounding.",
-        "Checks that a failed checkout changes nothing and that users can't see each other's carts or orders.",
-        "GitHub Actions runs the suite on every push and publishes an Allure report with each HTTP request and response, and a screenshot of any failed UI test.",
-        "Test plan, test cases traced to the automated tests, and a bug report template, kept next to the code."
-      ]
-    },
-    {
       "slug": "ai-cluster-scheduler",
       "title": "AI Cluster Scheduler",
       "kind": "Graduation project",
@@ -134,7 +53,59 @@
         "Next phase: a deep RL agent (Deep Q-Learning, PUCT) benchmarked against the baselines.",
         "The repository is private for now. Code and a demo are available on request."
       ],
-      "private": true
+      "private": true,
+      "result": "4 baselines: FIFO, SJF, Greedy, EASY Backfilling"
+    },
+    {
+      "slug": "customer-churn-ml",
+      "title": "Customer Churn Prediction",
+      "kind": "Machine learning project",
+      "period": "2026",
+      "status": "Open source",
+      "repo": "customer-churn-ml",
+      "summary": "Predicts which customers will cancel and why, served through a FastAPI service and a Streamlit app.",
+      "stack": [
+        "Python",
+        "scikit-learn",
+        "XGBoost",
+        "SHAP",
+        "FastAPI",
+        "Streamlit"
+      ],
+      "bullets": [
+        "Cleans the IBM Telco dataset (7,043 customers, 26.5% churn) and adds tenure, spend and service features inside one scikit-learn pipeline.",
+        "Compares Logistic Regression, Random Forest and XGBoost with 5-fold cross-validation; they tie within the CV noise, so it ships the simplest model within one standard error (test ROC-AUC 0.842).",
+        "Tunes the decision threshold for F2 on out-of-fold predictions: recall on held-out customers rises from 79% to 92%.",
+        "Explains every prediction with SHAP, grouped back to business features, and turns the top drivers into retention actions.",
+        "FastAPI service with validated requests, a three-page Streamlit app, 22 pytest tests, Docker and CI on GitHub Actions."
+      ],
+      "result": "Recall 79% → 92% after threshold tuning"
+    },
+    {
+      "slug": "bookstore-qa-automation",
+      "title": "Bookstore QA Automation",
+      "kind": "Test automation framework",
+      "period": "2026",
+      "status": "Open source",
+      "repo": "bookstore-qa-automation",
+      "link": "https://omar-aqel.github.io/bookstore-qa-automation/",
+      "link_label": "Test report",
+      "summary": "A Java test framework and the small online bookstore it tests, run in CI on every push.",
+      "stack": [
+        "Java",
+        "JUnit 5",
+        "REST Assured",
+        "Selenium",
+        "GitHub Actions"
+      ],
+      "bullets": [
+        "125 automated tests at three levels: JUnit 5 and Mockito for the business rules, REST Assured with JSON Schema for every API endpoint, and Selenium 4 with the Page Object Model for the browser.",
+        "Data-driven boundary tests from CSV files: quantity and stock limits, coupon minimums and rounding.",
+        "Checks that a failed checkout changes nothing and that users can't see each other's carts or orders.",
+        "GitHub Actions runs the suite on every push and publishes an Allure report with each HTTP request and response, and a screenshot of any failed UI test.",
+        "Test plan, test cases traced to the automated tests, and a bug report template, kept next to the code."
+      ],
+      "result": "125 tests: 32 unit, 77 API, 16 UI"
     },
     {
       "slug": "mitchabrim",
@@ -142,7 +113,7 @@
       "kind": "Non-profit web platform",
       "period": "Jan – Jul 2026",
       "status": "Live",
-      "summary": "Public site, admin portal and volunteer portal for a non-profit that reduces isolation among the elderly. Team of five.",
+      "summary": "Public site, admin and volunteer portals for a non-profit that supports the elderly. Team of five.",
       "stack": [
         "React",
         "JavaScript",
@@ -155,7 +126,8 @@
         "Media gallery with upload, inline metadata editing and filtering.",
         "Admin dashboard connected to live Firestore data, plus an accessibility widget."
       ],
-      "code": "https://github.com/jce-kehila-2026/kehila2026-Mitchabrim"
+      "code": "https://github.com/jce-kehila-2026/kehila2026-Mitchabrim",
+      "result": "3 portals: public site, admin, volunteers"
     },
     {
       "slug": "graph-simulator",
@@ -175,7 +147,8 @@
         "Each traveler runs as its own process (fork, signals, waitpid) and reports over non-blocking pipes.",
         "POSIX semaphores in shared memory (mmap) enforce one traveler per node.",
         "User-space scheduler comparing FCFS and SJF for waiting time and starvation."
-      ]
+      ],
+      "result": "One process per traveler, FCFS vs SJF"
     },
     {
       "slug": "nizam",
@@ -193,7 +166,8 @@
       "bullets": [
         "Bilingual Arabic/English productivity app covering tasks, expenses, calendar and habits, running fully offline.",
         "Windows installer with automatic background updates through GitHub Releases."
-      ]
+      ],
+      "result": "Tasks, expenses, calendar and habits, offline"
     }
   ],
   "education": {
@@ -287,5 +261,8 @@
   "exclude_repos": [
     "Omar-Aqel"
   ],
-  "hero_caption": "Illustration of my graduation project, the AI Cluster Scheduler"
+  "hero_caption": "Illustration of my graduation project, the AI Cluster Scheduler",
+  "exclude_languages": [
+    "Jupyter Notebook"
+  ]
 }

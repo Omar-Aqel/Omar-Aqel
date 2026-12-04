@@ -205,9 +205,11 @@ def plural(n, word, many=None):
 
 def languages(repos):
     sizes = defaultdict(int)
+    skip = set(CFG.get("exclude_languages", []))  # notebooks count their outputs, not code
     for r in repos:
         for e in (r.get("languages") or {}).get("edges", []):
-            sizes[e["node"]["name"]] += e["size"]
+            if e["node"]["name"] not in skip:
+                sizes[e["node"]["name"]] += e["size"]
     total = sum(sizes.values())
     if not total:
         return []
@@ -223,72 +225,113 @@ def activity(days):
 
 
 # ----------------------------------------------------------------------------- hero: the one moment
-# An illustration of the graduation project: jobs placed on CPU and GPU nodes over
-# time, with one job moving from the queue into a free slot when the card loads.
+# A looping illustration of the graduation project. Time runs right to left past a
+# "now" line: jobs left of it have run, jobs right of it are planned. Every four
+# seconds the scheduler takes the job at the head of the queue and places it into
+# a planned slot, where it enters the timeline in the accent color.
 NODES = ["cpu-0", "cpu-1", "cpu-2", "cpu-3", "gpu-0", "gpu-1"]
-JOBS = {  # node -> [(start, length, shade)] on a 0..24 time axis
-    "cpu-0": [(0, 7, 0), (7.4, 3, 1), (10.8, 9, 2), (20.2, 3.8, 0)],
-    "cpu-1": [(0, 4, 1), (4.4, 10, 0), (14.8, 2.4, 2), (17.6, 6.4, 1)],
-    "cpu-2": [(0, 12, 2), (12.4, 5, 0), (17.8, 2, 1)],
-    "cpu-3": [(0, 3, 0), (3.4, 6, 2), (9.8, 2.6, 1), (12.8, 11.2, 0)],
-    "gpu-0": [(0, 9, 1), (9.4, 14.6, 2)],
-    "gpu-1": [(0, 13, 0)],
+TILE = 24      # time units in one repeating tile of the timeline
+PERIOD = 12.0  # seconds for one tile to scroll past
+# node -> [(start, length, kind)] inside one tile; kind 0..2 = neutral shade, "q" = placed from the queue
+JOBS = {
+    "cpu-0": [(1, 5.5, 0), (7, 3, 1), (10.6, 7, 2), (18.2, 4.8, 0)],
+    "cpu-1": [(0, 3.4, 1), (4, 4, 2), (8.6, 8.4, 0), (17.6, 5.6, 1)],
+    "cpu-2": [(0.4, 6.8, 2), (8, 4, "q"), (12.6, 3.2, 1), (16.4, 6.6, 0)],
+    "cpu-3": [(0, 2.6, 0), (3.2, 6, 2), (9.8, 5.4, 1), (15.8, 7.6, 0)],
+    "gpu-0": [(0, 7.4, 1), (8, 7.4, 2), (16, 5, "q"), (21.6, 1.8, 0)],
+    "gpu-1": [(0, 4.6, "q"), (5.2, 11.4, 0), (17.2, 6.2, 2)],
 }
-SLOT = ("gpu-1", 13.4, 7.2)          # where the queued job lands
-QUEUE = [3.4, 5.2, 2.4]              # lengths of jobs still waiting
+NOW = 0.56     # position of the "now" line across the timeline
+
+
+def _queue_jobs():
+    """Queued jobs in the order they are placed: (node, start, length), one every PERIOD/3 seconds."""
+    q = [(node, s, l) for node, jobs in JOBS.items() for s, l, k in jobs if k == "q"]
+    return sorted(q, key=lambda j: j[1])
 
 
 def hero_card(theme):
     t = THEMES[theme]
     w, h = 900, 304
     c = Card(w, h, theme)
-    # text block, left
-    x = 32
-    c.text(x, 84, CFG["name"], "display", 40)
-    c.text(x, 116, f'{CFG["role"]}, {CFG["location"].split(",")[0]}', "medium", 16, "soft")
-    for i, line in enumerate(wrap(CFG["headline"], "sans", 15, 352, 5)):
-        c.text(x, 156 + i * 24, line, "sans", 15, "soft")
 
     # scheduler panel, right
     px, py, pw, ph = 424, 24, 452, 236
     c.rect(px, py, pw, ph, 12, t["raised"])
-    c.text(px + 16, py + 26, "ai-cluster-scheduler", "mono", 11.5, "soft")
-    c.text(px + pw - 16, py + 26, "queue", "mono", 11.5, "muted", "end")
-    gx0, gx1 = px + 72, px + pw - 84          # timeline span
-    unit = (gx1 - gx0) / 24
-    row_h, gap, top = 20, 9, py + 48
+    gx0, gx1 = px + 72, px + pw - 92        # visible timeline
+    unit = (gx1 - gx0) / TILE
+    speed = TILE * unit / PERIOD            # px per second
+    row_h, gap, top = 20, 9, py + 52
+    qx, qw = gx1 + 16, pw - (gx1 - px) - 32  # queue column
+    xnow = gx0 + NOW * (gx1 - gx0)
 
     def row_y(node):
         return top + NODES.index(node) * (row_h + gap)
 
-    # hairline time grid
-    for k in range(0, 25, 6):
-        gx = gx0 + k * unit
-        c.add(f'<line x1="{gx:.1f}" y1="{top - 6}" x2="{gx:.1f}" y2="{top + 6*(row_h+gap) - gap + 6}" '
-              f'stroke="{t["hair"]}" stroke-opacity="{t["hair_o"]}" stroke-dasharray="2 4"/>')
+    c.text(px + 16, py + 26, "ai-cluster-scheduler", "mono", 11.5, "soft")
+    c.text(xnow, py + 26, "now", "mono", 11, "muted", "middle")
+    c.text(qx, py + 26, "queue", "mono", 11.5, "muted")
     for node in NODES:
-        y = row_y(node)
-        c.text(px + 16, y + 14, node, "mono", 11, "muted")
-        for start, length, shade in JOBS[node]:
-            bx = gx0 + start * unit
-            d = 0.08 + start / 24 * 0.6
-            c.add(f'<rect x="{bx:.1f}" y="{y}" width="{length*unit - 1:.1f}" height="{row_h}" rx="4" fill="{t["job"][shade]}">'
-                  f'<animate attributeName="opacity" values="0;0;1" keyTimes="0;{d/(d+0.3):.3f};1" dur="{d+0.3:.2f}s" fill="freeze"/></rect>')
+        c.text(px + 16, row_y(node) + 14, node, "mono", 11, "muted")
 
-    # free slot outline, then the queued job moving into it
-    node, start, length = SLOT
-    sx, sy, sw = gx0 + start * unit, row_y(node), length * unit - 1
-    c.add(f'<rect x="{sx:.1f}" y="{sy}" width="{sw:.1f}" height="{row_h}" rx="4" fill="none" stroke="{t["slot"]}" '
-          f'stroke-opacity="0.6" stroke-dasharray="3 3"><animate attributeName="opacity" values="1;1;0" keyTimes="0;0.9;1" '
-          f'dur="1.9s" fill="freeze"/></rect>')
-    qx = px + pw - 16 - 52
-    qy = top
-    for i, ql in enumerate(QUEUE):
-        c.rect(qx, qy + (i + 1) * (row_h + gap), 52 * ql / 6, row_h, 4, t["job"][i % 3], hair=False)
-    dx, dy = qx - sx, qy - sy
-    c.add(f'<g><rect x="{sx:.1f}" y="{sy}" width="{sw:.1f}" height="{row_h}" rx="4" fill="{t["accent"]}"/>'
-          f'<animateTransform attributeName="transform" type="translate" values="{dx:.1f} {dy:.1f};{dx:.1f} {dy:.1f};0 0" '
-          f'keyTimes="0;0.55;1" keySplines="0 0 1 1;{EASE}" calcMode="spline" dur="1.9s" fill="freeze"/></g>')
+    # the scrolling timeline, drawn twice: run jobs left of now, planned jobs right of it
+    def tile_jobs(planned):
+        out = []
+        for copy in (0, 1):
+            for node, jobs in JOBS.items():
+                y = row_y(node)
+                for s, l, k in jobs:
+                    x = gx0 + (s + copy * TILE) * unit
+                    # queued jobs carry the accent only while planned; once run they look like any other job
+                    fill = (t["accent"] if planned else t["job"][2]) if k == "q" else t["job"][k]
+                    op = (' fill-opacity="0.8"' if k == "q" else ' fill-opacity="0.42"') if planned else ""
+                    out.append(f'<rect x="{x:.1f}" y="{y}" width="{l*unit - 1.5:.1f}" height="{row_h}" rx="4" fill="{fill}"{op}/>')
+        return "".join(out)
+
+    scroll = (f'<animateTransform attributeName="transform" type="translate" from="0 0" to="{-TILE*unit:.2f} 0" '
+              f'dur="{PERIOD}s" repeatCount="indefinite"/>')
+    c.add(f'<clipPath id="past"><rect x="{gx0}" y="{top-4}" width="{xnow-gx0:.1f}" height="{6*(row_h+gap)}"/></clipPath>'
+          f'<clipPath id="plan"><rect x="{xnow:.1f}" y="{top-4}" width="{gx1-xnow:.1f}" height="{6*(row_h+gap)}"/></clipPath>')
+    c.add(f'<g clip-path="url(#past)"><g>{tile_jobs(False)}{scroll}</g></g>')
+    c.add(f'<g clip-path="url(#plan)"><g>{tile_jobs(True)}{scroll}</g></g>')
+    c.add(f'<line x1="{xnow:.1f}" y1="{top-8}" x2="{xnow:.1f}" y2="{top + 6*(row_h+gap) - gap + 4}" '
+          f'stroke="{t["text"]}" stroke-opacity="0.35" stroke-dasharray="2 3"/>')
+
+    # the queue: three jobs on a conveyor; the head leaves for the timeline every PERIOD/3 seconds
+    step = PERIOD / 3
+    slot_y = [top + (i + 1) * (row_h + gap) for i in range(3)]  # head, second, third
+    move = 0.6
+    for i, (node, s, l) in enumerate(_queue_jobs()):
+        # job i enters the timeline's right edge when the tile has scrolled s units: t = s / TILE * PERIOD
+        arrive = (s / TILE) * PERIOD % PERIOD
+        jw = min(l * unit - 1.5, qw)
+        dx, dy = gx1 - qx, row_y(node) - slot_y[0]
+        # one cycle for this job, starting the moment it arrives on the timeline
+        k = [0.0, move, step, step + move, 2 * step, 2 * step + move, PERIOD - 0.8, PERIOD]
+        vals = [f"0 {slot_y[2]-slot_y[0]}", f"0 {slot_y[2]-slot_y[0]}",     # third in line
+                f"0 {slot_y[2]-slot_y[0]}", f"0 {slot_y[1]-slot_y[0]}",     # moves up
+                f"0 {slot_y[1]-slot_y[0]}", "0 0",                          # reaches the head
+                "0 0", f"{dx:.1f} {dy}"]                                    # placed on the timeline
+        kt = ";".join(f"{x / PERIOD:.4f}" for x in k)
+        ops_t = [0.0, move, PERIOD - 0.15, PERIOD]
+        begin = f"{(arrive - PERIOD):.2f}s"
+        c.add(f'<rect x="{qx:.1f}" y="{slot_y[0]}" width="{jw:.1f}" height="{row_h}" rx="4" fill="{t["job"][2]}" '
+              f'transform="translate({vals[0]})" opacity="1">'
+              f'<animateTransform attributeName="transform" type="translate" values="{";".join(vals)}" keyTimes="{kt}" '
+              f'calcMode="spline" keySplines="{";".join([EASE] * 7)}" dur="{PERIOD}s" begin="{begin}" repeatCount="indefinite"/>'
+              f'<animate attributeName="opacity" values="0;1;1;0" keyTimes="{";".join(f"{x / PERIOD:.4f}" for x in ops_t)}" '
+              f'dur="{PERIOD}s" begin="{begin}" repeatCount="indefinite"/>'
+              f'<animate attributeName="fill" values="{t["job"][2]};{t["accent"]}" keyTimes="0;{(PERIOD - 0.8) / PERIOD:.4f}" '
+              f'calcMode="discrete" dur="{PERIOD}s" begin="{begin}" repeatCount="indefinite"/></rect>')
+
+    # text block, left, centred against the panel
+    lines = wrap(CFG["headline"], "sans", 15, 352, 5)
+    block = 40 + 32 + 16 + len(lines) * 24
+    y0 = py + (ph - block) / 2 + 36
+    c.text(32, y0, CFG["name"], "display", 40)
+    c.text(32, y0 + 32, f'{CFG["role"]}, {CFG["location"].split(",")[0]}', "medium", 16, "soft")
+    for i, line in enumerate(lines):
+        c.text(32, y0 + 72 + i * 24, line, "sans", 15, "soft")
     c.text(px, h - 14, CFG.get("hero_caption", ""), "sans", 12, "muted")
     return c.render()
 
@@ -296,63 +339,23 @@ def hero_card(theme):
 # ----------------------------------------------------------------------------- other cards
 def project_card(p, theme):
     t = THEMES[theme]
-    w, h = 436, 192
+    w, h = 436, 216
     c = Card(w, h, theme, radius=14, margin=12)
     c.text(24, 36, f'{p["kind"]}, {p["period"]}', "sans", 12.5, "muted")
     status_col = {"Live": t["accent"], "In progress": t["amber"]}.get(p["status"], t["muted"])
     sw = measure(p["status"], "sans", 12.5)
     c.dot(w - 24 - sw - 12, 31.5, status_col)
     c.text(w - 24, 36, p["status"], "sans", 12.5, "soft", "end")
-    c.text(24, 70, p["title"], "display", 21)
+    c.text(24, 68, p["title"], "display", 21)
     for i, line in enumerate(wrap(p["summary"], "sans", 13.5, w - 48, 2)):
-        c.text(24, 96 + i * 20, line, "sans", 13.5, "soft")
-    c.text(24, 140, ", ".join(p["stack"]), "sans", 12.5, "muted")
-    c.add(f'<line x1="24" y1="{h-40}" x2="{w-24}" y2="{h-40}" stroke="{t["hair"]}" stroke-opacity="{t["hair_o"]}"/>')
-    c.text(24, h - 16, p["footer"], "sans", 12.5, "muted")
-    c.text(w - 24, h - 16, p["cta"], "medium", 12.5, "accent", "end")
-    return c.render()
-
-
-def wide_project_card(p, theme):
-    """Full-width card for a featured project: text on the left, its figures on the right.
-    Keeps the project grid even when the number of projects is odd."""
-    t = THEMES[theme]
-    w, h = 900, 192
-    c = Card(w, h, theme, radius=14, margin=12)
-    lw = 452  # text column
-    c.text(24, 36, f'{p["kind"]}, {p["period"]}', "sans", 12.5, "muted")
-    c.text(24, 70, p["title"], "display", 21)
-    for i, line in enumerate(wrap(p["summary"], "sans", 13.5, lw - 24, 2)):
-        c.text(24, 96 + i * 20, line, "sans", 13.5, "soft")
-    c.text(24, 140, ", ".join(p["stack"]), "sans", 12.5, "muted")
-
-    # figures panel, right: one row per figure, drawn like the hero's job bars
-    fig = p.get("figures") or {}
-    rows = fig.get("rows", [])
-    px, py, pw, ph = lw + 24, 20, w - lw - 48, 124
-    c.rect(px, py, pw, ph, 12, t["raised"])
-    c.text(px + 16, py + 26, fig.get("title", ""), "mono", 11.5, "soft")
-    status_col = {"Live": t["accent"], "In progress": t["amber"]}.get(p["status"], t["muted"])
-    sw = measure(p["status"], "sans", 12.5)
-    c.dot(px + pw - 16 - sw - 12, py + 21.5, status_col)
-    c.text(px + pw - 16, py + 26, p["status"], "sans", 12.5, "soft", "end")
-    if rows:
-        top_val = max(v for _, v in rows)
-        lead = max(range(len(rows)), key=lambda i: rows[i][1])
-        bx0, bx1 = px + 56, px + pw - 48
-        for i, (label, val) in enumerate(rows):
-            y = py + 44 + i * 24
-            c.text(px + 16, y + 12, label, "mono", 11, "muted")
-            bw = max(4, (bx1 - bx0) * val / top_val)
-            fill = t["accent"] if i == lead else t["job"][2]
-            c.add(f'<rect x="{bx0:.1f}" y="{y}" width="{bw:.1f}" height="16" rx="4" fill="{fill}">'
-                  f'<animate attributeName="width" values="0;{bw:.1f}" dur="{0.5 + i * 0.15:.2f}s" '
-                  f'calcMode="spline" keySplines="{EASE}" fill="freeze"/></rect>')
-            c.text(px + pw - 16, y + 12, str(val), "mono", 11, "soft", "end")
-
-    c.add(f'<line x1="24" y1="{h-40}" x2="{w-24}" y2="{h-40}" stroke="{t["hair"]}" stroke-opacity="{t["hair_o"]}"/>')
-    c.text(24, h - 16, p["footer"], "sans", 12.5, "muted")
-    c.text(w - 24, h - 16, p["cta"], "medium", 12.5, "accent", "end")
+        c.text(24, 94 + i * 20, line, "sans", 13.5, "soft")
+    if p.get("result"):
+        c.rect(24, 128, 3, 16, 1.5, t["accent"], hair=False)
+        c.text(36, 140.5, wrap(p["result"], "mono", 12, w - 60, 1)[0], "mono", 12, "text")
+    c.text(24, 168, wrap(", ".join(p["stack"]), "sans", 12.5, w - 48, 1)[0], "sans", 12.5, "muted")
+    c.add(f'<line x1="24" y1="{h-36}" x2="{w-24}" y2="{h-36}" stroke="{t["hair"]}" stroke-opacity="{t["hair_o"]}"/>')
+    c.text(24, h - 13, p["footer"], "sans", 12.5, "muted")
+    c.text(w - 24, h - 13, p["cta"], "medium", 12.5, "accent", "end")
     return c.render()
 
 
@@ -379,7 +382,7 @@ def languages_card(langs, theme):
     c.add("</g>")
     x = bx
     for i, (name, pct) in enumerate(langs):
-        label = f"{name} {pct:.1f}%" if pct < 10 else f"{name} {pct:.0f}%"
+        label = f"{name} {pct:.0f}%" if pct >= 1 else f"{name} <1%"
         c.dot(x + 4, by + 32, series_color(t, i), 4)
         c.text(x + 14, by + 36.5, label, "sans", 12.5, "soft")
         x += measure(label, "sans", 12.5) + 36
@@ -431,7 +434,7 @@ def readme(ctx):
         now += f'\n- **Latest push:** [{r["name"]}]({r["url"]}), {ago(r["pushedAt"])}'
 
     cards = "\n  ".join(picture(f'project-{p["slug"]}.svg', f'{p["title"]}: {p["summary"]}', p["href"],
-                                width="98.5%" if p.get("wide") else "49%") for p in P)
+                                width="49%") for p in P)
 
     details = []
     for p in P:
@@ -444,8 +447,7 @@ def readme(ctx):
 
     edu = CFG["education"]
     edu_lines = "\n".join(f"- **{k}:** {v}" for k, v in edu["highlights"])
-    skills_head = " | ".join(g for g, _ in CFG["skills"])
-    skills_row = " | ".join(", ".join(items) for _, items in CFG["skills"])
+    skills = "\n".join(f'<tr><td><b>{esc(g)}</b></td><td>{esc(", ".join(items))}</td></tr>' for g, items in CFG["skills"])
     vol = "\n\n".join(f'**{v["role"]}**, {v["org"]}, {v["period"]}  \n{v["detail"]}' for v in CFG.get("volunteering", []))
 
     return f'''<!-- Generated by scripts/generate_profile.py from profile.config.json. Edit that file, not this one. -->
@@ -492,9 +494,9 @@ def readme(ctx):
 
 ## Skills
 
-| {skills_head} |
-|{"---|" * len(CFG["skills"])}
-| {skills_row} |
+<table>
+{skills}
+</table>
 
 <p align="center">
   {picture("languages.svg", "Share of each language in my public repositories", repos_url, width="100%")}
@@ -556,8 +558,7 @@ def main():
         files[f"{theme}/hero.svg"] = hero_card(theme)
         files[f"{theme}/languages.svg"] = languages_card(langs, theme)
         for p in projects:
-            draw = wide_project_card if p.get("wide") else project_card
-            files[f'{theme}/project-{p["slug"]}.svg'] = draw(p, theme)
+            files[f'{theme}/project-{p["slug"]}.svg'] = project_card(p, theme)
         if CFG["links"].get("linkedin"):
             files[f"{theme}/button-linkedin.svg"] = button_card("linkedin", "LinkedIn", theme)
         if CFG["links"].get("email"):
