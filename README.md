@@ -11,7 +11,7 @@
 
 ## About
 
-Final-year Software Engineering student with hands-on experience in Java, C/C++ and Python: machine learning with scikit-learn and FastAPI, full-stack web development with React and Firebase, and test automation with JUnit, REST Assured and Selenium. I co-developed a web platform that a non-profit organization uses in production, built an end-to-end churn prediction model that explains each of its predictions, and I'm currently building an AI-based scheduler for computing clusters.
+Final-year Software Engineering student in Jerusalem. I co-built a web platform that a non-profit uses every day, built an end-to-end churn model that explains each of its predictions, and I'm now building a reinforcement-learning scheduler for computing clusters.
 
 <table>
 <tr><td><b>Based in</b></td><td>Jerusalem, Israel</td></tr>
@@ -29,16 +29,25 @@ Final-year Software Engineering student with hands-on experience in Java, C/C++ 
 ## Projects
 
 <p align="center">
-  <a href="https://github.com/Omar-Aqel/customer-churn-ml"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/project-customer-churn-ml.svg"/><img src="./assets/light/project-customer-churn-ml.svg" alt="Customer Churn Prediction: Predicts which customers will cancel and why, served through a FastAPI service and a Streamlit app." width="98.5%"/></picture></a>
-  <a href="https://github.com/Omar-Aqel/bookstore-qa-automation"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/project-bookstore-qa-automation.svg"/><img src="./assets/light/project-bookstore-qa-automation.svg" alt="Bookstore QA Automation: A Java test framework and the small online bookstore it tests. Unit, API and UI tests run in CI on every push." width="98.5%"/></picture></a>
   <a href="https://www.linkedin.com/in/omar-aqel-710328343/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/project-ai-cluster-scheduler.svg"/><img src="./assets/light/project-ai-cluster-scheduler.svg" alt="AI Cluster Scheduler: A CPU/GPU cluster simulator built on real job traces to train an RL scheduler. Two-person team." width="49%"/></picture></a>
-  <a href="https://mitchabrim-jce2026.web.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/project-mitchabrim.svg"/><img src="./assets/light/project-mitchabrim.svg" alt="Mitchabrim: Public site, admin portal and volunteer portal for a non-profit that reduces isolation among the elderly. Team of five." width="49%"/></picture></a>
+  <a href="https://github.com/Omar-Aqel/customer-churn-ml"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/project-customer-churn-ml.svg"/><img src="./assets/light/project-customer-churn-ml.svg" alt="Customer Churn Prediction: Predicts which customers will cancel and why, served through a FastAPI service and a Streamlit app." width="49%"/></picture></a>
+  <a href="https://github.com/Omar-Aqel/bookstore-qa-automation"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/project-bookstore-qa-automation.svg"/><img src="./assets/light/project-bookstore-qa-automation.svg" alt="Bookstore QA Automation: A Java test framework and the small online bookstore it tests, run in CI on every push." width="49%"/></picture></a>
+  <a href="https://mitchabrim-jce2026.web.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/project-mitchabrim.svg"/><img src="./assets/light/project-mitchabrim.svg" alt="Mitchabrim: Public site, admin and volunteer portals for a non-profit that supports the elderly. Team of five." width="49%"/></picture></a>
   <a href="https://github.com/Omar-Aqel/OS_Project_2026"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/project-graph-simulator.svg"/><img src="./assets/light/project-graph-simulator.svg" alt="Multi-Process Graph Simulator: Travelers move along Dijkstra shortest paths as separate processes, shown live in a raylib GUI. Team of four." width="49%"/></picture></a>
   <a href="https://github.com/Omar-Aqel/Nizam-App"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/project-nizam.svg"/><img src="./assets/light/project-nizam.svg" alt="Nizam: A bilingual Arabic/English productivity app (tasks, expenses, calendar, habits) that works fully offline." width="49%"/></picture></a>
 </p>
 
 <details>
 <summary>Project details</summary>
+
+#### AI Cluster Scheduler
+Graduation project, Python, Reinforcement learning, 2026 – Present
+
+- Simulator of a heterogeneous CPU/GPU cluster, modeled as a Markov decision process and driven by real job traces from the college's computing cluster.
+- Baseline policies (FIFO, SJF, type-aware Greedy, EASY Backfilling) behind a shared policy interface.
+- Evaluation across multiple random seeds, reporting makespan, waiting time and slowdown with 95% confidence intervals; automated tests with pytest.
+- Next phase: a deep RL agent (Deep Q-Learning, PUCT) benchmarked against the baselines.
+- The repository is private for now. Code and a demo are available on request.
 
 #### Customer Churn Prediction
 Machine learning project, Python, scikit-learn, XGBoost, SHAP, FastAPI, Streamlit, 2026 · [Code](https://github.com/Omar-Aqel/customer-churn-ml)
@@ -57,15 +66,6 @@ Test automation framework, Java, JUnit 5, REST Assured, Selenium, GitHub Actions
 - Checks that a failed checkout changes nothing and that users can't see each other's carts or orders.
 - GitHub Actions runs the suite on every push and publishes an Allure report with each HTTP request and response, and a screenshot of any failed UI test.
 - Test plan, test cases traced to the automated tests, and a bug report template, kept next to the code.
-
-#### AI Cluster Scheduler
-Graduation project, Python, Reinforcement learning, 2026 – Present
-
-- Simulator of a heterogeneous CPU/GPU cluster, modeled as a Markov decision process and driven by real job traces from the college's computing cluster.
-- Baseline policies (FIFO, SJF, type-aware Greedy, EASY Backfilling) behind a shared policy interface.
-- Evaluation across multiple random seeds, reporting makespan, waiting time and slowdown with 95% confidence intervals; automated tests with pytest.
-- Next phase: a deep RL agent (Deep Q-Learning, PUCT) benchmarked against the baselines.
-- The repository is private for now. Code and a demo are available on request.
 
 #### Mitchabrim
 Non-profit web platform, React, JavaScript, Firebase, Jan – Jul 2026 · [Live site](https://mitchabrim-jce2026.web.app/) · [Code](https://github.com/jce-kehila-2026/kehila2026-Mitchabrim)
@@ -99,9 +99,13 @@ Personal desktop app, React, Electron, Windows, 2026 · [Code](https://github.co
 
 ## Skills
 
-| Programming | Data & ML | Testing | Web & Cloud | Systems & Tools |
-|---|---|---|---|---|
-| Java, C, C++, Python, JavaScript, SQL, HTML/CSS | pandas, NumPy, scikit-learn, XGBoost, SHAP, matplotlib, Streamlit, Jupyter | JUnit 5, Mockito, REST Assured, Selenium, Allure, pytest | React, FastAPI, Node.js, Firebase, Firestore, Authentication, Storage, Hosting | Linux, POSIX / IPC, Git, GitHub Actions, Docker, Maven, IntelliJ IDEA, CLion |
+<table>
+<tr><td><b>Programming</b></td><td>Java, C, C++, Python, JavaScript, SQL, HTML/CSS</td></tr>
+<tr><td><b>Data &amp; ML</b></td><td>pandas, NumPy, scikit-learn, XGBoost, SHAP, matplotlib, Streamlit, Jupyter</td></tr>
+<tr><td><b>Testing</b></td><td>JUnit 5, Mockito, REST Assured, Selenium, Allure, pytest</td></tr>
+<tr><td><b>Web &amp; Cloud</b></td><td>React, FastAPI, Node.js, Firebase, Firestore, Authentication, Storage, Hosting</td></tr>
+<tr><td><b>Systems &amp; Tools</b></td><td>Linux, POSIX / IPC, Git, GitHub Actions, Docker, Maven, IntelliJ IDEA, CLion</td></tr>
+</table>
 
 <p align="center">
   <a href="https://github.com/Omar-Aqel?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/languages.svg"/><img src="./assets/light/languages.svg" alt="Share of each language in my public repositories" width="100%"/></picture></a>
