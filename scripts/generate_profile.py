@@ -313,6 +313,49 @@ def project_card(p, theme):
     return c.render()
 
 
+def wide_project_card(p, theme):
+    """Full-width card for a featured project: text on the left, its figures on the right.
+    Keeps the project grid even when the number of projects is odd."""
+    t = THEMES[theme]
+    w, h = 900, 192
+    c = Card(w, h, theme, radius=14, margin=12)
+    lw = 452  # text column
+    c.text(24, 36, f'{p["kind"]}, {p["period"]}', "sans", 12.5, "muted")
+    c.text(24, 70, p["title"], "display", 21)
+    for i, line in enumerate(wrap(p["summary"], "sans", 13.5, lw - 24, 2)):
+        c.text(24, 96 + i * 20, line, "sans", 13.5, "soft")
+    c.text(24, 140, ", ".join(p["stack"]), "sans", 12.5, "muted")
+
+    # figures panel, right: one row per figure, drawn like the hero's job bars
+    fig = p.get("figures") or {}
+    rows = fig.get("rows", [])
+    px, py, pw, ph = lw + 24, 20, w - lw - 48, 124
+    c.rect(px, py, pw, ph, 12, t["raised"])
+    c.text(px + 16, py + 26, fig.get("title", ""), "mono", 11.5, "soft")
+    status_col = {"Live": t["accent"], "In progress": t["amber"]}.get(p["status"], t["muted"])
+    sw = measure(p["status"], "sans", 12.5)
+    c.dot(px + pw - 16 - sw - 12, py + 21.5, status_col)
+    c.text(px + pw - 16, py + 26, p["status"], "sans", 12.5, "soft", "end")
+    if rows:
+        top_val = max(v for _, v in rows)
+        lead = max(range(len(rows)), key=lambda i: rows[i][1])
+        bx0, bx1 = px + 56, px + pw - 48
+        for i, (label, val) in enumerate(rows):
+            y = py + 44 + i * 24
+            c.text(px + 16, y + 12, label, "mono", 11, "muted")
+            bw = max(4, (bx1 - bx0) * val / top_val)
+            fill = t["accent"] if i == lead else t["job"][2]
+            c.add(f'<rect x="{bx0:.1f}" y="{y}" width="{bw:.1f}" height="16" rx="4" fill="{fill}">'
+                  f'<animate attributeName="width" values="0;{bw:.1f}" dur="{0.5 + i * 0.15:.2f}s" '
+                  f'calcMode="spline" keySplines="{EASE}" fill="freeze"/></rect>')
+            c.text(px + pw - 16, y + 12, str(val), "mono", 11, "soft", "end")
+
+    c.add(f'<line x1="24" y1="{h-40}" x2="{w-24}" y2="{h-40}" stroke="{t["hair"]}" stroke-opacity="{t["hair_o"]}"/>')
+    c.text(24, h - 16, p["footer"], "sans", 12.5, "muted")
+    c.text(w - 24, h - 16, p["cta"], "medium", 12.5, "accent", "end")
+    return c.render()
+
+
 def series_color(t, i):
     """One accent for the leading language, neutral steps for the rest."""
     return [t["accent"], t["muted"], t["job"][2], t["job"][1], t["job"][0]][min(i, 4)]
@@ -387,12 +430,13 @@ def readme(ctx):
         r = ctx["latest"]
         now += f'\n- **Latest push:** [{r["name"]}]({r["url"]}), {ago(r["pushedAt"])}'
 
-    cards = "\n  ".join(picture(f'project-{p["slug"]}.svg', f'{p["title"]}: {p["summary"]}', p["href"], width="49%") for p in P)
+    cards = "\n  ".join(picture(f'project-{p["slug"]}.svg', f'{p["title"]}: {p["summary"]}', p["href"],
+                                width="98.5%" if p.get("wide") else "49%") for p in P)
 
     details = []
     for p in P:
         links = []
-        if p.get("link"): links.append(f'[Live site]({p["link"]})')
+        if p.get("link"): links.append(f'[{p.get("link_label", "Live site")}]({p["link"]})')
         if p.get("repo_url") or p.get("code"): links.append(f'[Code]({p.get("repo_url") or p["code"]})')
         meta = f'{p["kind"]}, {", ".join(p["stack"])}, {p["period"]}' + (f' · {" · ".join(links)}' if links else "")
         bullets = "\n".join(f"- {b}" for b in p.get("bullets", [])) or f'- {p["summary"]}'
@@ -512,7 +556,8 @@ def main():
         files[f"{theme}/hero.svg"] = hero_card(theme)
         files[f"{theme}/languages.svg"] = languages_card(langs, theme)
         for p in projects:
-            files[f'{theme}/project-{p["slug"]}.svg'] = project_card(p, theme)
+            draw = wide_project_card if p.get("wide") else project_card
+            files[f'{theme}/project-{p["slug"]}.svg'] = draw(p, theme)
         if CFG["links"].get("linkedin"):
             files[f"{theme}/button-linkedin.svg"] = button_card("linkedin", "LinkedIn", theme)
         if CFG["links"].get("email"):

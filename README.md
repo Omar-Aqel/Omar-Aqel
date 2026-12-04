@@ -11,24 +11,25 @@
 
 ## About
 
-Final-year Software Engineering student with hands-on experience in Java, C/C++ and Python, and in full-stack web development with React and Firebase. I co-developed a web platform that a non-profit organization uses in production, and I'm currently building an AI-based scheduler for computing clusters.
+Final-year Software Engineering student with hands-on experience in Java, C/C++ and Python, in full-stack web development with React and Firebase, and in test automation with JUnit, REST Assured and Selenium. I co-developed a web platform that a non-profit organization uses in production, and I'm currently building an AI-based scheduler for computing clusters.
 
 <table>
 <tr><td><b>Based in</b></td><td>Jerusalem, Israel</td></tr>
 <tr><td><b>Studying</b></td><td>B.Sc. Software Engineering, Azrieli College of Engineering (JCE), 2024 – 2027</td></tr>
 <tr><td><b>Languages</b></td><td>Arabic (native), Hebrew (fluent), English (professional)</td></tr>
-<tr><td><b>On GitHub</b></td><td><a href="https://github.com/Omar-Aqel?tab=repositories">3 public repositories</a>, 170 contributions and 36 active days in the last year</td></tr>
+<tr><td><b>On GitHub</b></td><td><a href="https://github.com/Omar-Aqel?tab=repositories">4 public repositories</a>, 182 contributions and 37 active days in the last year</td></tr>
 </table>
 
 ## Right now
 
 - **Building:** AI Cluster Scheduler, an RL agent for CPU/GPU job scheduling (graduation project)
 - **Studying:** Parallel & Distributed Computing
-- **Latest push:** [Nizam-App](https://github.com/Omar-Aqel/Nizam-App), 6 days ago
+- **Latest push:** [bookstore-qa-automation](https://github.com/Omar-Aqel/bookstore-qa-automation), today
 
 ## Projects
 
 <p align="center">
+  <a href="https://github.com/Omar-Aqel/bookstore-qa-automation"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/project-bookstore-qa-automation.svg"/><img src="./assets/light/project-bookstore-qa-automation.svg" alt="Bookstore QA Automation: A Java test framework and the small online bookstore it tests. Unit, API and UI tests run in CI on every push." width="98.5%"/></picture></a>
   <a href="https://www.linkedin.com/in/omar-aqel-710328343/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/project-ai-cluster-scheduler.svg"/><img src="./assets/light/project-ai-cluster-scheduler.svg" alt="AI Cluster Scheduler: A CPU/GPU cluster simulator built on real job traces to train an RL scheduler. Two-person team." width="49%"/></picture></a>
   <a href="https://mitchabrim-jce2026.web.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/project-mitchabrim.svg"/><img src="./assets/light/project-mitchabrim.svg" alt="Mitchabrim: Public site, admin portal and volunteer portal for a non-profit that reduces isolation among the elderly. Team of five." width="49%"/></picture></a>
   <a href="https://github.com/Omar-Aqel/OS_Project_2026"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/project-graph-simulator.svg"/><img src="./assets/light/project-graph-simulator.svg" alt="Multi-Process Graph Simulator: Travelers move along Dijkstra shortest paths as separate processes, shown live in a raylib GUI. Team of four." width="49%"/></picture></a>
@@ -37,6 +38,15 @@ Final-year Software Engineering student with hands-on experience in Java, C/C++ 
 
 <details>
 <summary>Project details</summary>
+
+#### Bookstore QA Automation
+Test automation framework, Java, JUnit 5, REST Assured, Selenium, GitHub Actions, 2026 · [Test report](https://omar-aqel.github.io/bookstore-qa-automation/) · [Code](https://github.com/Omar-Aqel/bookstore-qa-automation)
+
+- 125 automated tests at three levels: JUnit 5 and Mockito for the business rules, REST Assured with JSON Schema for every API endpoint, and Selenium 4 with the Page Object Model for the browser.
+- Data-driven boundary tests from CSV files: quantity and stock limits, coupon minimums and rounding.
+- Checks that a failed checkout changes nothing and that users can't see each other's carts or orders.
+- GitHub Actions runs the suite on every push and publishes an Allure report with each HTTP request and response, and a screenshot of any failed UI test.
+- Test plan, test cases traced to the automated tests, and a bug report template, kept next to the code.
 
 #### AI Cluster Scheduler
 Graduation project, Python, Reinforcement learning, 2026 – Present
@@ -79,9 +89,9 @@ Personal desktop app, React, Electron, Windows, 2026 · [Code](https://github.co
 
 ## Skills
 
-| Programming | Web & Cloud | Systems & Tools |
-|---|---|---|
-| Java, C, C++, Python, JavaScript, SQL, HTML/CSS | React, Node.js, Firebase, Firestore, Authentication, Storage, Hosting | Linux, POSIX / IPC, Git, GitHub, pytest, Jupyter, IntelliJ IDEA, CLion |
+| Programming | Testing | Web & Cloud | Systems & Tools |
+|---|---|---|---|
+| Java, C, C++, Python, JavaScript, SQL, HTML/CSS | JUnit 5, Mockito, REST Assured, Selenium, Allure, pytest | React, Node.js, Firebase, Firestore, Authentication, Storage, Hosting | Linux, POSIX / IPC, Git, GitHub Actions, Maven, Jupyter, IntelliJ IDEA, CLion |
 
 <p align="center">
   <a href="https://github.com/Omar-Aqel?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/languages.svg"/><img src="./assets/light/languages.svg" alt="Share of each language in my public repositories" width="100%"/></picture></a>
@@ -101,4 +111,4 @@ Mentored two school students, including special-needs support, for a full year (
   <a href="mailto:Omaraqel253@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/button-email.svg"/><img src="./assets/light/button-email.svg" alt="Email Omaraqel253@gmail.com" height="44"/></picture></a>
 </p>
 
-<p align="center"><sub>The numbers on this page refresh every day from GitHub. Last update Dec 3, 2026</sub></p>
+<p align="center"><sub>The numbers on this page refresh every day from GitHub. Last update Dec 4, 2026</sub></p>

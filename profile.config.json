@@ -3,8 +3,8 @@
   "name": "Omar Aqel",
   "role": "Software engineering student",
   "location": "Jerusalem, Israel",
-  "headline": "I build systems in C and Python, and full-stack products with React and Firebase. My graduation project trains a reinforcement-learning agent to schedule jobs on a CPU/GPU cluster.",
-  "summary": "Final-year Software Engineering student with hands-on experience in Java, C/C++ and Python, and in full-stack web development with React and Firebase. I co-developed a web platform that a non-profit organization uses in production, and I'm currently building an AI-based scheduler for computing clusters.",
+  "headline": "I build systems in C and Python, web products with React and Firebase, and test automation in Java. My graduation project trains a reinforcement-learning agent to schedule jobs on a CPU/GPU cluster.",
+  "summary": "Final-year Software Engineering student with hands-on experience in Java, C/C++ and Python, in full-stack web development with React and Firebase, and in test automation with JUnit, REST Assured and Selenium. I co-developed a web platform that a non-profit organization uses in production, and I'm currently building an AI-based scheduler for computing clusters.",
   "facts": [
     [
       "Based in",
@@ -35,6 +35,49 @@
     ]
   ],
   "projects": [
+    {
+      "slug": "bookstore-qa-automation",
+      "title": "Bookstore QA Automation",
+      "kind": "Test automation framework",
+      "period": "2026",
+      "status": "Open source",
+      "repo": "bookstore-qa-automation",
+      "wide": true,
+      "link": "https://omar-aqel.github.io/bookstore-qa-automation/",
+      "link_label": "Test report",
+      "summary": "A Java test framework and the small online bookstore it tests. Unit, API and UI tests run in CI on every push.",
+      "stack": [
+        "Java",
+        "JUnit 5",
+        "REST Assured",
+        "Selenium",
+        "GitHub Actions"
+      ],
+      "figures": {
+        "title": "125 automated tests",
+        "rows": [
+          [
+            "unit",
+            32
+          ],
+          [
+            "api",
+            77
+          ],
+          [
+            "ui",
+            16
+          ]
+        ]
+      },
+      "bullets": [
+        "125 automated tests at three levels: JUnit 5 and Mockito for the business rules, REST Assured with JSON Schema for every API endpoint, and Selenium 4 with the Page Object Model for the browser.",
+        "Data-driven boundary tests from CSV files: quantity and stock limits, coupon minimums and rounding.",
+        "Checks that a failed checkout changes nothing and that users can't see each other's carts or orders.",
+        "GitHub Actions runs the suite on every push and publishes an Allure report with each HTTP request and response, and a screenshot of any failed UI test.",
+        "Test plan, test cases traced to the automated tests, and a bug report template, kept next to the code."
+      ]
+    },
     {
       "slug": "ai-cluster-scheduler",
       "title": "AI Cluster Scheduler",
@@ -144,6 +187,17 @@
       ]
     ],
     [
+      "Testing",
+      [
+        "JUnit 5",
+        "Mockito",
+        "REST Assured",
+        "Selenium",
+        "Allure",
+        "pytest"
+      ]
+    ],
+    [
       "Web & Cloud",
       [
         "React",
@@ -161,8 +215,8 @@
         "Linux",
         "POSIX / IPC",
         "Git",
-        "GitHub",
-        "pytest",
+        "GitHub Actions",
+        "Maven",
         "Jupyter",
         "IntelliJ IDEA",
         "CLion"
