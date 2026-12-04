@@ -11,24 +11,25 @@
 
 ## About
 
-Final-year Software Engineering student with hands-on experience in Java, C/C++ and Python, in full-stack web development with React and Firebase, and in test automation with JUnit, REST Assured and Selenium. I co-developed a web platform that a non-profit organization uses in production, and I'm currently building an AI-based scheduler for computing clusters.
+Final-year Software Engineering student with hands-on experience in Java, C/C++ and Python: machine learning with scikit-learn and FastAPI, full-stack web development with React and Firebase, and test automation with JUnit, REST Assured and Selenium. I co-developed a web platform that a non-profit organization uses in production, built an end-to-end churn prediction model that explains each of its predictions, and I'm currently building an AI-based scheduler for computing clusters.
 
 <table>
 <tr><td><b>Based in</b></td><td>Jerusalem, Israel</td></tr>
 <tr><td><b>Studying</b></td><td>B.Sc. Software Engineering, Azrieli College of Engineering (JCE), 2024 – 2027</td></tr>
 <tr><td><b>Languages</b></td><td>Arabic (native), Hebrew (fluent), English (professional)</td></tr>
-<tr><td><b>On GitHub</b></td><td><a href="https://github.com/Omar-Aqel?tab=repositories">4 public repositories</a>, 183 contributions and 37 active days in the last year</td></tr>
+<tr><td><b>On GitHub</b></td><td><a href="https://github.com/Omar-Aqel?tab=repositories">5 public repositories</a>, 187 contributions and 37 active days in the last year</td></tr>
 </table>
 
 ## Right now
 
 - **Building:** AI Cluster Scheduler, an RL agent for CPU/GPU job scheduling (graduation project)
 - **Studying:** Parallel & Distributed Computing
-- **Latest push:** [bookstore-qa-automation](https://github.com/Omar-Aqel/bookstore-qa-automation), today
+- **Latest push:** [customer-churn-ml](https://github.com/Omar-Aqel/customer-churn-ml), today
 
 ## Projects
 
 <p align="center">
+  <a href="https://github.com/Omar-Aqel/customer-churn-ml"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/project-customer-churn-ml.svg"/><img src="./assets/light/project-customer-churn-ml.svg" alt="Customer Churn Prediction: Predicts which customers will cancel and why, served through a FastAPI service and a Streamlit app." width="98.5%"/></picture></a>
   <a href="https://github.com/Omar-Aqel/bookstore-qa-automation"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/project-bookstore-qa-automation.svg"/><img src="./assets/light/project-bookstore-qa-automation.svg" alt="Bookstore QA Automation: A Java test framework and the small online bookstore it tests. Unit, API and UI tests run in CI on every push." width="98.5%"/></picture></a>
   <a href="https://www.linkedin.com/in/omar-aqel-710328343/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/project-ai-cluster-scheduler.svg"/><img src="./assets/light/project-ai-cluster-scheduler.svg" alt="AI Cluster Scheduler: A CPU/GPU cluster simulator built on real job traces to train an RL scheduler. Two-person team." width="49%"/></picture></a>
   <a href="https://mitchabrim-jce2026.web.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/project-mitchabrim.svg"/><img src="./assets/light/project-mitchabrim.svg" alt="Mitchabrim: Public site, admin portal and volunteer portal for a non-profit that reduces isolation among the elderly. Team of five." width="49%"/></picture></a>
@@ -38,6 +39,15 @@ Final-year Software Engineering student with hands-on experience in Java, C/C++ 
 
 <details>
 <summary>Project details</summary>
+
+#### Customer Churn Prediction
+Machine learning project, Python, scikit-learn, XGBoost, SHAP, FastAPI, Streamlit, 2026 · [Code](https://github.com/Omar-Aqel/customer-churn-ml)
+
+- Cleans the IBM Telco dataset (7,043 customers, 26.5% churn) and adds tenure, spend and service features inside one scikit-learn pipeline.
+- Compares Logistic Regression, Random Forest and XGBoost with 5-fold cross-validation; they tie within the CV noise, so it ships the simplest model within one standard error (test ROC-AUC 0.842).
+- Tunes the decision threshold for F2 on out-of-fold predictions: recall on held-out customers rises from 79% to 92%.
+- Explains every prediction with SHAP, grouped back to business features, and turns the top drivers into retention actions.
+- FastAPI service with validated requests, a three-page Streamlit app, 22 pytest tests, Docker and CI on GitHub Actions.
 
 #### Bookstore QA Automation
 Test automation framework, Java, JUnit 5, REST Assured, Selenium, GitHub Actions, 2026 · [Test report](https://omar-aqel.github.io/bookstore-qa-automation/) · [Code](https://github.com/Omar-Aqel/bookstore-qa-automation)
@@ -89,9 +99,9 @@ Personal desktop app, React, Electron, Windows, 2026 · [Code](https://github.co
 
 ## Skills
 
-| Programming | Testing | Web & Cloud | Systems & Tools |
-|---|---|---|---|
-| Java, C, C++, Python, JavaScript, SQL, HTML/CSS | JUnit 5, Mockito, REST Assured, Selenium, Allure, pytest | React, Node.js, Firebase, Firestore, Authentication, Storage, Hosting | Linux, POSIX / IPC, Git, GitHub Actions, Maven, Jupyter, IntelliJ IDEA, CLion |
+| Programming | Data & ML | Testing | Web & Cloud | Systems & Tools |
+|---|---|---|---|---|
+| Java, C, C++, Python, JavaScript, SQL, HTML/CSS | pandas, NumPy, scikit-learn, XGBoost, SHAP, matplotlib, Streamlit, Jupyter | JUnit 5, Mockito, REST Assured, Selenium, Allure, pytest | React, FastAPI, Node.js, Firebase, Firestore, Authentication, Storage, Hosting | Linux, POSIX / IPC, Git, GitHub Actions, Docker, Maven, IntelliJ IDEA, CLion |
 
 <p align="center">
   <a href="https://github.com/Omar-Aqel?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/languages.svg"/><img src="./assets/light/languages.svg" alt="Share of each language in my public repositories" width="100%"/></picture></a>
