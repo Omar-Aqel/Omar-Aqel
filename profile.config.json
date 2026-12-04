@@ -3,8 +3,8 @@
   "name": "Omar Aqel",
   "role": "Software engineering student",
   "location": "Jerusalem, Israel",
-  "headline": "I build systems in C and Python, web products with React and Firebase, and test automation in Java. My graduation project trains a reinforcement-learning agent to schedule jobs on a CPU/GPU cluster.",
-  "summary": "Final-year Software Engineering student with hands-on experience in Java, C/C++ and Python, in full-stack web development with React and Firebase, and in test automation with JUnit, REST Assured and Selenium. I co-developed a web platform that a non-profit organization uses in production, and I'm currently building an AI-based scheduler for computing clusters.",
+  "headline": "I build systems in C and Python, machine learning models with scikit-learn, web products with React and Firebase, and test automation in Java. My graduation project trains an RL agent to schedule jobs on a CPU/GPU cluster.",
+  "summary": "Final-year Software Engineering student with hands-on experience in Java, C/C++ and Python: machine learning with scikit-learn and FastAPI, full-stack web development with React and Firebase, and test automation with JUnit, REST Assured and Selenium. I co-developed a web platform that a non-profit organization uses in production, built an end-to-end churn prediction model that explains each of its predictions, and I'm currently building an AI-based scheduler for computing clusters.",
   "facts": [
     [
       "Based in",
@@ -35,6 +35,44 @@
     ]
   ],
   "projects": [
+    {
+      "slug": "customer-churn-ml",
+      "title": "Customer Churn Prediction",
+      "kind": "Machine learning project",
+      "period": "2026",
+      "status": "Open source",
+      "repo": "customer-churn-ml",
+      "wide": true,
+      "summary": "Predicts which customers will cancel and why, served through a FastAPI service and a Streamlit app.",
+      "stack": [
+        "Python",
+        "scikit-learn",
+        "XGBoost",
+        "SHAP",
+        "FastAPI",
+        "Streamlit"
+      ],
+      "figures": {
+        "title": "Leavers caught of 374, by threshold",
+        "rows": [
+          [
+            "0.50",
+            296
+          ],
+          [
+            "0.32",
+            345
+          ]
+        ]
+      },
+      "bullets": [
+        "Cleans the IBM Telco dataset (7,043 customers, 26.5% churn) and adds tenure, spend and service features inside one scikit-learn pipeline.",
+        "Compares Logistic Regression, Random Forest and XGBoost with 5-fold cross-validation; they tie within the CV noise, so it ships the simplest model within one standard error (test ROC-AUC 0.842).",
+        "Tunes the decision threshold for F2 on out-of-fold predictions: recall on held-out customers rises from 79% to 92%.",
+        "Explains every prediction with SHAP, grouped back to business features, and turns the top drivers into retention actions.",
+        "FastAPI service with validated requests, a three-page Streamlit app, 22 pytest tests, Docker and CI on GitHub Actions."
+      ]
+    },
     {
       "slug": "bookstore-qa-automation",
       "title": "Bookstore QA Automation",
@@ -187,6 +225,19 @@
       ]
     ],
     [
+      "Data & ML",
+      [
+        "pandas",
+        "NumPy",
+        "scikit-learn",
+        "XGBoost",
+        "SHAP",
+        "matplotlib",
+        "Streamlit",
+        "Jupyter"
+      ]
+    ],
+    [
       "Testing",
       [
         "JUnit 5",
@@ -201,6 +252,7 @@
       "Web & Cloud",
       [
         "React",
+        "FastAPI",
         "Node.js",
         "Firebase",
         "Firestore",
@@ -216,8 +268,8 @@
         "POSIX / IPC",
         "Git",
         "GitHub Actions",
+        "Docker",
         "Maven",
-        "Jupyter",
         "IntelliJ IDEA",
         "CLion"
       ]
