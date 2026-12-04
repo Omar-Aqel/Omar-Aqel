@@ -227,8 +227,10 @@ def activity(days):
 # ----------------------------------------------------------------------------- hero: the one moment
 # A looping illustration of the graduation project. Time runs right to left past a
 # "now" line: jobs left of it have run, jobs right of it are planned. Every four
-# seconds the scheduler takes the job at the head of the queue and places it into
-# a planned slot, where it enters the timeline in the accent color.
+# seconds the scheduler picks the job at the head of the queue, the node it chose
+# lights up, and the job drops into that node's next free slot.
+# Animated with CSS keyframes (they play inside GitHub's <img> tags) so that
+# prefers-reduced-motion can hold the picture still.
 NODES = ["cpu-0", "cpu-1", "cpu-2", "cpu-3", "gpu-0", "gpu-1"]
 TILE = 24      # time units in one repeating tile of the timeline
 PERIOD = 12.0  # seconds for one tile to scroll past
@@ -241,7 +243,7 @@ JOBS = {
     "gpu-0": [(0, 7.4, 1), (8, 7.4, 2), (16, 5, "q"), (21.6, 1.8, 0)],
     "gpu-1": [(0, 4.6, "q"), (5.2, 11.4, 0), (17.2, 6.2, 2)],
 }
-NOW = 0.56     # position of the "now" line across the timeline
+NOW = 0.5      # position of the "now" line across the timeline
 
 
 def _queue_jobs():
@@ -250,31 +252,49 @@ def _queue_jobs():
     return sorted(q, key=lambda j: j[1])
 
 
+def _keyframes(name, frames):
+    """frames: [(seconds into the cycle, 'css declarations')] -> one @keyframes rule."""
+    return f"@keyframes {name}{{" + "".join(f"{s / PERIOD * 100:.3f}%{{{d}}}" for s, d in frames) + "}"
+
+
 def hero_card(theme):
     t = THEMES[theme]
-    w, h = 900, 304
+    w, h = 900, 300
     c = Card(w, h, theme)
+    css = []
+    ease = f"cubic-bezier({EASE.replace(' ', ',')})"
 
     # scheduler panel, right
-    px, py, pw, ph = 424, 24, 452, 236
+    px, py, pw, ph = 424, 24, 452, h - 48
     c.rect(px, py, pw, ph, 12, t["raised"])
-    gx0, gx1 = px + 72, px + pw - 92        # visible timeline
+    row_h, gap, split = 18, 10, 10          # split: extra air between the CPU and the GPU nodes
+    top = py + 52
+    lane_w = 76                              # queue lane, its own column on the right
+    lane_x = px + pw - 16 - lane_w
+    gx0, gx1 = px + 72, lane_x - 16          # visible timeline
     unit = (gx1 - gx0) / TILE
-    speed = TILE * unit / PERIOD            # px per second
-    row_h, gap, top = 20, 9, py + 52
-    qx, qw = gx1 + 16, pw - (gx1 - px) - 32  # queue column
     xnow = gx0 + NOW * (gx1 - gx0)
 
     def row_y(node):
-        return top + NODES.index(node) * (row_h + gap)
+        i = NODES.index(node)
+        return top + i * (row_h + gap) + (split if node.startswith("gpu") else 0)
 
-    c.text(px + 16, py + 26, "ai-cluster-scheduler", "mono", 11.5, "soft")
-    c.text(xnow, py + 26, "now", "mono", 11, "muted", "middle")
-    c.text(qx, py + 26, "queue", "mono", 11.5, "muted")
+    bottom = row_y(NODES[-1]) + row_h
+    c.text(px + 16, py + 30, "ai-cluster-scheduler", "mono", 11.5, "soft")
+    c.text(xnow, top - 12, "now", "mono", 11, "muted", "middle")
+    c.text(lane_x + lane_w / 2, top - 12, "queue", "mono", 11, "muted", "middle")
+    c.text(xnow - 8, bottom + 20, "ran", "mono", 11, "muted", "end")
+    c.text(xnow + 8, bottom + 20, "planned", "mono", 11, "muted")
+    for i, node in enumerate(NODES):
+        # the label lights up when the scheduler sends a job to this node
+        c.text(px + 16, row_y(node) + 13, node, "mono", 11, "muted", extra=f' class="n{i}"')
+
+    # faint lanes so empty time still reads as a node with free capacity
     for node in NODES:
-        c.text(px + 16, row_y(node) + 14, node, "mono", 11, "muted")
+        c.add(f'<rect x="{gx0}" y="{row_y(node)}" width="{gx1 - gx0:.1f}" height="{row_h}" rx="4" '
+              f'fill="{t["hair"]}" fill-opacity="0.035"/>')
 
-    # the scrolling timeline, drawn twice: run jobs left of now, planned jobs right of it
+    # the scrolling timeline, drawn twice: run jobs left of now (solid), planned jobs right of it (outlined)
     def tile_jobs(planned):
         out = []
         for copy in (0, 1):
@@ -282,57 +302,79 @@ def hero_card(theme):
                 y = row_y(node)
                 for s, l, k in jobs:
                     x = gx0 + (s + copy * TILE) * unit
-                    # queued jobs carry the accent only while planned; once run they look like any other job
-                    fill = (t["accent"] if planned else t["job"][2]) if k == "q" else t["job"][k]
-                    op = (' fill-opacity="0.8"' if k == "q" else ' fill-opacity="0.42"') if planned else ""
-                    out.append(f'<rect x="{x:.1f}" y="{y}" width="{l*unit - 1.5:.1f}" height="{row_h}" rx="4" fill="{fill}"{op}/>')
+                    wj = l * unit - 2
+                    if k == "q":
+                        # placed by the scheduler: accent while planned, then it runs like any other job
+                        fill, extra = (t["accent"], ' fill-opacity="0.85"') if planned else (t["job"][2], "")
+                    elif planned:
+                        fill = t["job"][k]
+                        extra = (f' fill-opacity="0.35" stroke="{t["hair"]}" stroke-opacity="0.16"')
+                    else:
+                        fill, extra = t["job"][k], ""
+                    out.append(f'<rect x="{x:.1f}" y="{y}" width="{wj:.1f}" height="{row_h}" rx="4" fill="{fill}"{extra}/>')
         return "".join(out)
 
-    scroll = (f'<animateTransform attributeName="transform" type="translate" from="0 0" to="{-TILE*unit:.2f} 0" '
-              f'dur="{PERIOD}s" repeatCount="indefinite"/>')
-    c.add(f'<clipPath id="past"><rect x="{gx0}" y="{top-4}" width="{xnow-gx0:.1f}" height="{6*(row_h+gap)}"/></clipPath>'
-          f'<clipPath id="plan"><rect x="{xnow:.1f}" y="{top-4}" width="{gx1-xnow:.1f}" height="{6*(row_h+gap)}"/></clipPath>')
-    c.add(f'<g clip-path="url(#past)"><g>{tile_jobs(False)}{scroll}</g></g>')
-    c.add(f'<g clip-path="url(#plan)"><g>{tile_jobs(True)}{scroll}</g></g>')
-    c.add(f'<line x1="{xnow:.1f}" y1="{top-8}" x2="{xnow:.1f}" y2="{top + 6*(row_h+gap) - gap + 4}" '
-          f'stroke="{t["text"]}" stroke-opacity="0.35" stroke-dasharray="2 3"/>')
+    band_y, band_h = top - 4, bottom - top + 8
+    c.add('<defs>'
+          f'<linearGradient id="fade" x1="{gx0}" x2="{gx0 + 20}" y1="0" y2="0" gradientUnits="userSpaceOnUse">'
+          '<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>'
+          f'<mask id="past" maskUnits="userSpaceOnUse"><rect x="{gx0}" y="{band_y}" width="{xnow - gx0:.1f}" height="{band_h}" fill="url(#fade)"/></mask>'
+          f'<clipPath id="plan"><rect x="{xnow:.1f}" y="{band_y}" width="{gx1 - xnow:.1f}" height="{band_h}"/></clipPath>'
+          '</defs>')
+    c.add(f'<g mask="url(#past)"><g class="tl">{tile_jobs(False)}</g></g>')
+    c.add(f'<g clip-path="url(#plan)"><g class="tl">{tile_jobs(True)}</g></g>')
+    css.append(f".tl{{animation:tl {PERIOD}s linear infinite}}"
+               f"@keyframes tl{{to{{transform:translateX({-TILE * unit:.2f}px)}}}}")
+    c.add(f'<line x1="{xnow:.1f}" y1="{top - 6}" x2="{xnow:.1f}" y2="{bottom + 6}" '
+          f'stroke="{t["text"]}" stroke-opacity="0.45"/>')
 
-    # the queue: three jobs on a conveyor; the head leaves for the timeline every PERIOD/3 seconds
+    # the queue lane: three jobs waiting; the head is picked, its node lights up, and it drops into the timeline
     step = PERIOD / 3
-    slot_y = [top + (i + 1) * (row_h + gap) for i in range(3)]  # head, second, third
-    move = 0.6
+    chip_h, chip_gap, pad = 12, 10, 10
+    c.rect(lane_x, top - 4, lane_w, 3 * chip_h + 2 * chip_gap + 2 * pad, 8, t["card"])
+    slot_y = [top - 4 + pad + i * (chip_h + chip_gap) for i in range(3)]  # head, second, third
+    move, pick, fly = 0.6, 1.6, 0.8
     for i, (node, s, l) in enumerate(_queue_jobs()):
         # job i enters the timeline's right edge when the tile has scrolled s units: t = s / TILE * PERIOD
         arrive = (s / TILE) * PERIOD % PERIOD
-        jw = min(l * unit - 1.5, qw)
-        dx, dy = gx1 - qx, row_y(node) - slot_y[0]
-        # one cycle for this job, starting the moment it arrives on the timeline
-        k = [0.0, move, step, step + move, 2 * step, 2 * step + move, PERIOD - 0.8, PERIOD]
-        vals = [f"0 {slot_y[2]-slot_y[0]}", f"0 {slot_y[2]-slot_y[0]}",     # third in line
-                f"0 {slot_y[2]-slot_y[0]}", f"0 {slot_y[1]-slot_y[0]}",     # moves up
-                f"0 {slot_y[1]-slot_y[0]}", "0 0",                          # reaches the head
-                "0 0", f"{dx:.1f} {dy}"]                                    # placed on the timeline
-        kt = ";".join(f"{x / PERIOD:.4f}" for x in k)
-        ops_t = [0.0, move, PERIOD - 0.15, PERIOD]
-        begin = f"{(arrive - PERIOD):.2f}s"
-        c.add(f'<rect x="{qx:.1f}" y="{slot_y[0]}" width="{jw:.1f}" height="{row_h}" rx="4" fill="{t["job"][2]}" '
-              f'transform="translate({vals[0]})" opacity="1">'
-              f'<animateTransform attributeName="transform" type="translate" values="{";".join(vals)}" keyTimes="{kt}" '
-              f'calcMode="spline" keySplines="{";".join([EASE] * 7)}" dur="{PERIOD}s" begin="{begin}" repeatCount="indefinite"/>'
-              f'<animate attributeName="opacity" values="0;1;1;0" keyTimes="{";".join(f"{x / PERIOD:.4f}" for x in ops_t)}" '
-              f'dur="{PERIOD}s" begin="{begin}" repeatCount="indefinite"/>'
-              f'<animate attributeName="fill" values="{t["job"][2]};{t["accent"]}" keyTimes="0;{(PERIOD - 0.8) / PERIOD:.4f}" '
-              f'calcMode="discrete" dur="{PERIOD}s" begin="{begin}" repeatCount="indefinite"/></rect>')
+        delay = f"{arrive - PERIOD:.2f}s"
+        cw = min(l * unit, lane_w - 20)
+        cx, cy = lane_x + 10, slot_y[i]       # where the chip rests when motion is reduced
+        ty = row_y(node) + (row_h - chip_h) / 2
+        d = [0, slot_y[2] - cy, slot_y[1] - cy, slot_y[0] - cy]
+        tr = lambda dx, dy: f"transform:translate({dx:.1f}px,{dy:.1f}px)"
+        css.append(_keyframes(f"q{i}m", [
+            (0, tr(0, d[1])), (move, tr(0, d[1])),                    # joins at the back
+            (step, tr(0, d[1])), (step + move, tr(0, d[2])),          # moves up
+            (2 * step, tr(0, d[2])), (2 * step + move, tr(0, d[3])),  # reaches the head
+            (PERIOD - fly, tr(0, d[3])), (PERIOD, tr(gx1 - cx, ty - cy)),  # placed on its node
+        ]))
+        css.append(_keyframes(f"q{i}o", [(0, "opacity:0"), (move, "opacity:1"),
+                                          (PERIOD - 0.25, "opacity:1"), (PERIOD, "opacity:0")]))
+        css.append(_keyframes(f"q{i}f", [(0, f"fill:{t['job'][2]}"), (PERIOD - pick, f"fill:{t['job'][2]}"),
+                                          (PERIOD - pick + 0.3, f"fill:{t['accent']}"), (PERIOD, f"fill:{t['accent']}")]))
+        css.append(f".q{i}{{animation:q{i}m {PERIOD}s {ease} {delay} infinite,"
+                   f"q{i}o {PERIOD}s linear {delay} infinite,q{i}f {PERIOD}s linear {delay} infinite}}")
+        c.add(f'<rect class="q{i}" x="{cx:.1f}" y="{cy}" width="{cw:.1f}" height="{chip_h}" rx="3" fill="{t["job"][2]}"/>')
+
+        # the chosen node: its label turns accent from the pick until the job has landed
+        n = NODES.index(node)
+        lit = f"fill:{t['accent']}"
+        css.append(_keyframes(f"n{n}", [(0, lit), (1.2, lit), (1.6, f"fill:{t['muted']}"),
+                                        (PERIOD - pick, f"fill:{t['muted']}"), (PERIOD - pick + 0.3, lit), (PERIOD, lit)]))
+        css.append(f".n{n}{{animation:n{n} {PERIOD}s linear {delay} infinite}}")
+
+    css.append("@media (prefers-reduced-motion:reduce){.tl,[class^=q],[class^=n]{animation:none}}")
+    c.add(f"<style>{''.join(css)}</style>")
 
     # text block, left, centred against the panel
     lines = wrap(CFG["headline"], "sans", 15, 352, 5)
     block = 40 + 32 + 16 + len(lines) * 24
-    y0 = py + (ph - block) / 2 + 36
+    y0 = py + (ph - block) / 2 + 34
     c.text(32, y0, CFG["name"], "display", 40)
     c.text(32, y0 + 32, f'{CFG["role"]}, {CFG["location"].split(",")[0]}', "medium", 16, "soft")
     for i, line in enumerate(lines):
         c.text(32, y0 + 72 + i * 24, line, "sans", 15, "soft")
-    c.text(px, h - 14, CFG.get("hero_caption", ""), "sans", 12, "muted")
     return c.render()
 
 
