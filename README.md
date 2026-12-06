@@ -16,7 +16,7 @@ Final-year Software Engineering student in Jerusalem. I co-built a web platform 
 <table>
 <tr><td><b>Studying</b></td><td>B.Sc. Software Engineering, Azrieli College of Engineering (JCE), 2024 – 2027</td></tr>
 <tr><td><b>Languages</b></td><td>Arabic (native), Hebrew (fluent), English (professional)</td></tr>
-<tr><td><b>On GitHub</b></td><td><a href="https://github.com/Omar-Aqel">211 contributions</a> in the last year</td></tr>
+<tr><td><b>On GitHub</b></td><td><a href="https://github.com/Omar-Aqel">212 contributions</a> in the last year</td></tr>
 </table>
 
 ## Right now
