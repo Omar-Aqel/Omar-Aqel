@@ -14,6 +14,7 @@
 Final-year Software Engineering student in Jerusalem. I co-built a web platform that a non-profit uses every day, built an end-to-end churn model that explains each of its predictions, and I'm now building a reinforcement-learning scheduler for computing clusters.
 
 <table>
+<tr><td><b>Based in</b></td><td>Jerusalem, Israel</td></tr>
 <tr><td><b>Studying</b></td><td>B.Sc. Software Engineering, Azrieli College of Engineering (JCE), 2024 – 2027</td></tr>
 <tr><td><b>Languages</b></td><td>Arabic (native), Hebrew (fluent), English (professional)</td></tr>
 <tr><td><b>On GitHub</b></td><td><a href="https://github.com/Omar-Aqel">212 contributions</a> in the last year</td></tr>
