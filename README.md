@@ -24,7 +24,7 @@ Final-year Software Engineering student in Jerusalem. I co-built a web platform 
 
 - **Building:** AI Cluster Scheduler, an RL agent for CPU/GPU job scheduling (graduation project)
 - **Studying:** Parallel & Distributed Computing
-- **Latest push:** [Nizam-App](https://github.com/Omar-Aqel/Nizam-App), yesterday
+- **Latest push:** [Nizam-App](https://github.com/Omar-Aqel/Nizam-App), 2 days ago
 
 ## Projects
 
@@ -125,4 +125,4 @@ Mentored two school students, including special-needs support, for a full year (
   <a href="mailto:Omaraqel253@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/button-email.svg"/><img src="./assets/light/button-email.svg" alt="Email Omaraqel253@gmail.com" height="44"/></picture></a>
 </p>
 
-<p align="center"><sub>The numbers on this page refresh every day from GitHub. Last update Dec 5, 2026</sub></p>
+<p align="center"><sub>The numbers on this page refresh every day from GitHub. Last update Dec 6, 2026</sub></p>
