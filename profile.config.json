@@ -7,10 +7,6 @@
   "summary": "Final-year Software Engineering student in Jerusalem. I co-built a web platform that a non-profit uses every day, built an end-to-end churn model that explains each of its predictions, and I'm now building a reinforcement-learning scheduler for computing clusters.",
   "facts": [
     [
-      "Based in",
-      "Jerusalem, Israel"
-    ],
-    [
       "Studying",
       "B.Sc. Software Engineering, Azrieli College of Engineering (JCE), 2024 – 2027"
     ],
@@ -155,7 +151,7 @@
       "title": "Nizam",
       "kind": "Personal desktop app",
       "period": "2026",
-      "status": "Releases",
+      "status": "Windows app",
       "repo": "Nizam-App",
       "summary": "A bilingual Arabic/English productivity app (tasks, expenses, calendar, habits) that works fully offline.",
       "stack": [
