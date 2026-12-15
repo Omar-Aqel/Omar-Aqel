@@ -17,14 +17,14 @@ Final-year Software Engineering student in Jerusalem. I co-built a web platform 
 <tr><td><b>Based in</b></td><td>Jerusalem, Israel</td></tr>
 <tr><td><b>Studying</b></td><td>B.Sc. Software Engineering, Azrieli College of Engineering (JCE), 2024 – 2027</td></tr>
 <tr><td><b>Languages</b></td><td>Arabic (native), Hebrew (fluent), English (professional)</td></tr>
-<tr><td><b>On GitHub</b></td><td><a href="https://github.com/Omar-Aqel">243 contributions</a> in the last year</td></tr>
+<tr><td><b>On GitHub</b></td><td><a href="https://github.com/Omar-Aqel">264 contributions</a> in the last year</td></tr>
 </table>
 
 ## Right now
 
 - **Building:** AI Cluster Scheduler, an RL agent for CPU/GPU job scheduling (graduation project)
 - **Studying:** Parallel & Distributed Computing
-- **Latest push:** [Nizam-App](https://github.com/Omar-Aqel/Nizam-App), today
+- **Latest push:** [Node-App](https://github.com/Omar-Aqel/Node-App), today
 
 ## Projects
 
@@ -34,7 +34,7 @@ Final-year Software Engineering student in Jerusalem. I co-built a web platform 
   <a href="https://github.com/Omar-Aqel/bookstore-qa-automation#gh-dark-mode-only"><picture><source media="(max-width: 551px), (min-width: 768px) and (max-width: 855px)" srcset="./assets/dark/s/project-bookstore-qa-automation.svg"/><source media="(max-width: 1199px)" srcset="./assets/dark/m/project-bookstore-qa-automation.svg"/><img src="./assets/dark/project-bookstore-qa-automation.svg" alt="Bookstore QA Automation: A Java test framework and the small online bookstore it tests, run in CI on every push." width="49%"/></picture></a><a href="https://github.com/Omar-Aqel/bookstore-qa-automation#gh-light-mode-only"><picture><source media="(max-width: 551px), (min-width: 768px) and (max-width: 855px)" srcset="./assets/light/s/project-bookstore-qa-automation.svg"/><source media="(max-width: 1199px)" srcset="./assets/light/m/project-bookstore-qa-automation.svg"/><img src="./assets/light/project-bookstore-qa-automation.svg" alt="Bookstore QA Automation: A Java test framework and the small online bookstore it tests, run in CI on every push." width="49%"/></picture></a>
   <a href="https://mitchabrim-jce2026.web.app/#gh-dark-mode-only"><picture><source media="(max-width: 551px), (min-width: 768px) and (max-width: 855px)" srcset="./assets/dark/s/project-mitchabrim.svg"/><source media="(max-width: 1199px)" srcset="./assets/dark/m/project-mitchabrim.svg"/><img src="./assets/dark/project-mitchabrim.svg" alt="Mitchabrim: Public site, admin and volunteer portals for a non-profit that supports the elderly. Team of five." width="49%"/></picture></a><a href="https://mitchabrim-jce2026.web.app/#gh-light-mode-only"><picture><source media="(max-width: 551px), (min-width: 768px) and (max-width: 855px)" srcset="./assets/light/s/project-mitchabrim.svg"/><source media="(max-width: 1199px)" srcset="./assets/light/m/project-mitchabrim.svg"/><img src="./assets/light/project-mitchabrim.svg" alt="Mitchabrim: Public site, admin and volunteer portals for a non-profit that supports the elderly. Team of five." width="49%"/></picture></a>
   <a href="https://github.com/Omar-Aqel/OS_Project_2026#gh-dark-mode-only"><picture><source media="(max-width: 551px), (min-width: 768px) and (max-width: 855px)" srcset="./assets/dark/s/project-graph-simulator.svg"/><source media="(max-width: 1199px)" srcset="./assets/dark/m/project-graph-simulator.svg"/><img src="./assets/dark/project-graph-simulator.svg" alt="Multi-Process Graph Simulator: Travelers move along Dijkstra shortest paths as separate processes, shown live in a raylib GUI. Team of four." width="49%"/></picture></a><a href="https://github.com/Omar-Aqel/OS_Project_2026#gh-light-mode-only"><picture><source media="(max-width: 551px), (min-width: 768px) and (max-width: 855px)" srcset="./assets/light/s/project-graph-simulator.svg"/><source media="(max-width: 1199px)" srcset="./assets/light/m/project-graph-simulator.svg"/><img src="./assets/light/project-graph-simulator.svg" alt="Multi-Process Graph Simulator: Travelers move along Dijkstra shortest paths as separate processes, shown live in a raylib GUI. Team of four." width="49%"/></picture></a>
-  <a href="https://github.com/Omar-Aqel/Nizam-App#gh-dark-mode-only"><picture><source media="(max-width: 551px), (min-width: 768px) and (max-width: 855px)" srcset="./assets/dark/s/project-nizam.svg"/><source media="(max-width: 1199px)" srcset="./assets/dark/m/project-nizam.svg"/><img src="./assets/dark/project-nizam.svg" alt="Nizam: A bilingual Arabic/English productivity app (tasks, expenses, calendar, habits) that works fully offline." width="49%"/></picture></a><a href="https://github.com/Omar-Aqel/Nizam-App#gh-light-mode-only"><picture><source media="(max-width: 551px), (min-width: 768px) and (max-width: 855px)" srcset="./assets/light/s/project-nizam.svg"/><source media="(max-width: 1199px)" srcset="./assets/light/m/project-nizam.svg"/><img src="./assets/light/project-nizam.svg" alt="Nizam: A bilingual Arabic/English productivity app (tasks, expenses, calendar, habits) that works fully offline." width="49%"/></picture></a>
+  <a href="https://github.com/Omar-Aqel/Node-App#gh-dark-mode-only"><picture><source media="(max-width: 551px), (min-width: 768px) and (max-width: 855px)" srcset="./assets/dark/s/project-node.svg"/><source media="(max-width: 1199px)" srcset="./assets/dark/m/project-node.svg"/><img src="./assets/dark/project-node.svg" alt="Node: A trilingual Arabic/English/Hebrew productivity app (tasks, expenses, calendar, habits) that works fully offline." width="49%"/></picture></a><a href="https://github.com/Omar-Aqel/Node-App#gh-light-mode-only"><picture><source media="(max-width: 551px), (min-width: 768px) and (max-width: 855px)" srcset="./assets/light/s/project-node.svg"/><source media="(max-width: 1199px)" srcset="./assets/light/m/project-node.svg"/><img src="./assets/light/project-node.svg" alt="Node: A trilingual Arabic/English/Hebrew productivity app (tasks, expenses, calendar, habits) that works fully offline." width="49%"/></picture></a>
 </p>
 
 <details>
@@ -82,10 +82,10 @@ Operating Systems, C, POSIX, Linux, raylib, 2026 · [Code](https://github.com/Om
 - POSIX semaphores in shared memory (mmap) enforce one traveler per node.
 - User-space scheduler comparing FCFS and SJF for waiting time and starvation.
 
-#### Nizam
-Personal desktop app, React, Electron, Windows, 2026 · [Code](https://github.com/Omar-Aqel/Nizam-App)
+#### Node
+Personal desktop app, React, Electron, Windows, 2026 · [Code](https://github.com/Omar-Aqel/Node-App)
 
-- Bilingual Arabic/English productivity app covering tasks, expenses, calendar and habits, running fully offline.
+- Trilingual Arabic/English/Hebrew productivity app covering tasks, expenses, calendar and habits, running fully offline.
 - Windows installer with automatic background updates through GitHub Releases.
 
 </details>
@@ -125,4 +125,4 @@ Mentored two school students, including special-needs support, for a full year (
   <a href="mailto:Omaraqel253@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/button-email.svg"/><img src="./assets/light/button-email.svg" alt="Email Omaraqel253@gmail.com" height="44"/></picture></a>
 </p>
 
-<p align="center"><sub>The numbers on this page refresh every day from GitHub. Last update Dec 14, 2026</sub></p>
+<p align="center"><sub>The numbers on this page refresh every day from GitHub. Last update Dec 15, 2026</sub></p>
