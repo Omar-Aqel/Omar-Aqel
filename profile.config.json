@@ -151,20 +151,20 @@
       "result": "One process per traveler, FCFS vs SJF"
     },
     {
-      "slug": "nizam",
-      "title": "Nizam",
+      "slug": "node",
+      "title": "Node",
       "kind": "Personal desktop app",
       "period": "2026",
       "status": "Windows app",
-      "repo": "Nizam-App",
-      "summary": "A bilingual Arabic/English productivity app (tasks, expenses, calendar, habits) that works fully offline.",
+      "repo": "Node-App",
+      "summary": "A trilingual Arabic/English/Hebrew productivity app (tasks, expenses, calendar, habits) that works fully offline.",
       "stack": [
         "React",
         "Electron",
         "Windows"
       ],
       "bullets": [
-        "Bilingual Arabic/English productivity app covering tasks, expenses, calendar and habits, running fully offline.",
+        "Trilingual Arabic/English/Hebrew productivity app covering tasks, expenses, calendar and habits, running fully offline.",
         "Windows installer with automatic background updates through GitHub Releases."
       ],
       "result": "Tasks, expenses, calendar and habits, offline"
