@@ -17,7 +17,7 @@ Final-year Software Engineering student in Jerusalem. I co-built a web platform 
 <tr><td><b>Based in</b></td><td>Jerusalem, Israel</td></tr>
 <tr><td><b>Studying</b></td><td>B.Sc. Software Engineering, Azrieli College of Engineering (JCE), 2024 – 2027</td></tr>
 <tr><td><b>Languages</b></td><td>Arabic (native), Hebrew (fluent), English (professional)</td></tr>
-<tr><td><b>On GitHub</b></td><td><a href="https://github.com/Omar-Aqel">264 contributions</a> in the last year</td></tr>
+<tr><td><b>On GitHub</b></td><td><a href="https://github.com/Omar-Aqel">269 contributions</a> in the last year</td></tr>
 </table>
 
 ## Right now
@@ -125,4 +125,4 @@ Mentored two school students, including special-needs support, for a full year (
   <a href="mailto:Omaraqel253@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/button-email.svg"/><img src="./assets/light/button-email.svg" alt="Email Omaraqel253@gmail.com" height="44"/></picture></a>
 </p>
 
-<p align="center"><sub>The numbers on this page refresh every day from GitHub. Last update Dec 16, 2026</sub></p>
+<p align="center"><sub>The numbers on this page refresh every day from GitHub. Last update Dec 17, 2026</sub></p>
