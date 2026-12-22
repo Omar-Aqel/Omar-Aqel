@@ -46,16 +46,16 @@ THEMES = {
         "card": "#11161d", "raised": "#171d26", "hair": "#e9edf2", "hair_o": 0.09,
         "text": "#e9edf2", "soft": "#a3adbb", "muted": "#7c8696",
         "accent": "#5fd6c4", "amber": "#d9ad55",
-        "job": ["#262e3a", "#2d3644", "#35404f"], "slot": "#5fd6c4",
+        "job": ["#262e3a", "#2d3644", "#35404f"], "cpu": "#5b6b82",
     },
     "light": {
         "card": "#f6f8fa", "raised": "#eef1f5", "hair": "#14181f", "hair_o": 0.10,
         "text": "#14181f", "soft": "#4b5565", "muted": "#6b7487",
         "accent": "#0d7d6f", "amber": "#9a6700",
-        "job": ["#dde2e9", "#d2d8e0", "#c5ccd6"], "slot": "#0d7d6f",
+        "job": ["#dde2e9", "#d2d8e0", "#c5ccd6"], "cpu": "#94a1b3",
     },
 }
-EASE = "0.22 1 0.36 1"
+EASE = "cubic-bezier(0.23,1,0.32,1)"
 
 # Sizes by viewport. GitHub's README column is about vw - 82 under 768 px, vw - 385 from
 # 768 to 1011 (the profile sidebar sits beside it) and vw - 449 from 1012 (capped near 846).
@@ -227,187 +227,147 @@ def languages(repos):
     return out + ([("Other", rest * 100 / total)] if rest else [])
 
 
-# ----------------------------------------------------------------------------- hero: the one moment
-# A looping illustration of the graduation project. Time runs right to left past a
-# "now" line: jobs left of it have run, jobs right of it are planned. Every four
-# seconds the scheduler picks the job at the head of the queue, the node it chose
-# lights up, and the job drops into that node's next free slot.
-# Animated with CSS keyframes (they play inside GitHub's <img> tags) so that
-# prefers-reduced-motion can hold the picture still.
-NODES = ["cpu-0", "cpu-1", "cpu-2", "cpu-3", "gpu-0", "gpu-1"]
-TILE = 24      # time units in one repeating tile of the timeline
-PERIOD = 12.0  # seconds for one tile to scroll past
-# node -> [(start, length, kind)] inside one tile; kind 0..2 = neutral shade, "q" = placed from the queue
-JOBS = {
-    "cpu-0": [(1, 5.5, 0), (7, 3, 1), (10.6, 7, 2), (18.2, 4.8, 0)],
-    "cpu-1": [(0, 3.4, 1), (4, 4, 2), (8.6, 8.4, 0), (17.6, 5.6, 1)],
-    "cpu-2": [(0.4, 6.8, 2), (8, 4, "q"), (12.6, 3.2, 1), (16.4, 6.6, 0)],
-    "cpu-3": [(0, 2.6, 0), (3.2, 6, 2), (9.8, 5.4, 1), (15.8, 7.6, 0)],
-    "gpu-0": [(0, 7.4, 1), (8, 7.4, 2), (16, 5, "q"), (21.6, 1.8, 0)],
-    "gpu-1": [(0, 4.6, "q"), (5.2, 11.4, 0), (17.2, 6.2, 2)],
-}
-NOW = 0.5      # position of the "now" line across the timeline
-PANEL_H = 252  # height of the scheduler panel
+# ----------------------------------------------------------------------------- hero: one real run
+# media/scheduler-run.json is one benchmark workload (35 jobs, seed in the file) replayed with
+# the trained agent and with first come, first served. The panel plays it back: a job drops onto
+# the machine the agent chose and fills as it runs, while the chart below counts the jobs still
+# waiting under each policy. Every block and every step of both lines is recorded, none is drawn by hand.
+# CSS keyframes play inside GitHub's <img> tags; without motion the finished schedule is shown.
+RUN = json.loads((ROOT / "media" / "scheduler-run.json").read_text(encoding="utf-8"))
+LEAD, SWEEP, HOLD, FADE = 0.3, 8.0, 3.7, 0.5  # seconds: before the run, the run, the finished picture, the reset
+LOOP = LEAD + SWEEP + HOLD + FADE
 
 
-def _queue_jobs():
-    """Queued jobs in the order they are placed: (node, start, length), one every PERIOD/3 seconds."""
-    q = [(node, s, l) for node, jobs in JOBS.items() for s, l, k in jobs if k == "q"]
-    return sorted(q, key=lambda j: j[1])
-
-
-def _keyframes(name, frames):
-    """frames: [(seconds into the cycle, 'css declarations')] -> one @keyframes rule."""
-    return f"@keyframes {name}{{" + "".join(f"{s / PERIOD * 100:.3f}%{{{d}}}" for s, d in frames) + "}"
+def panel_sizes(pw):
+    """(row height, row gap, chart height, y of the first row, y of the chart), all inside the panel."""
+    narrow = pw < 400
+    row, gap, chart = (13, 4, 46) if narrow else ((18, 5, 66) if pw > 480 else (16, 5, 56))
+    top = 66 if narrow else 48
+    lanes = 6 * row + 5 * gap + 6  # 6: extra air between the CPU and the GPU rows
+    return row, gap, chart, top, top + lanes + (50 if narrow else 36)
 
 
 def panel_height(pw):
-    return PANEL_H + (0 if pw >= 400 else 10)  # a narrow panel puts its title on a row of its own
+    *_, chart, _, y_chart = panel_sizes(pw)
+    return y_chart + chart + 16
 
 
-def scheduler_panel(c, t, px, py, pw, lbl):
-    """The animated scheduler, drawn into card c with its top-left corner at (px, py)."""
-    css = []
-    ease = f"cubic-bezier({EASE.replace(' ', ',')})"
+def scheduler_panel(c, t, px, py, pw, fs):
+    row, gap, chart, top, y_chart = panel_sizes(pw)
+    pad, narrow = 16 if pw < 400 else 20, pw < 400
+    gx0, gx1 = px + pad + 38, px + pw - pad
+    end = max(RUN["agent"]["makespan"], RUN["fifo"]["makespan"])
+    unit = (gx1 - gx0) / end
     c.rect(px, py, pw, panel_height(pw), 12, t["raised"])
-    row_h, gap, split = 18, 10, 10          # split: extra air between the CPU and the GPU nodes
-    top = py + 52 + (panel_height(pw) - PANEL_H)
-    lane_w = 76                              # queue lane, its own column on the right
-    lane_x = px + pw - 16 - lane_w
-    gx0, gx1 = px + 72, lane_x - 16          # visible timeline
-    unit = (gx1 - gx0) / TILE
-    xnow = gx0 + NOW * (gx1 - gx0)
+    pct = lambda s: f"{s / LOOP * 100:.2f}%"
+    css = []
 
-    def row_y(node):
-        i = NODES.index(node)
-        return top + i * (row_h + gap) + (split if node.startswith("gpu") else 0)
+    # header: what this is, and what the two colours mean
+    c.text(px + pad, py + 28, "My RL agent, early version", "medium", fs, "text")
+    key_y = py + (48 if narrow else 28)
+    keys = [("CPU job", t["cpu"]), ("GPU job", t["accent"])]
+    x = px + pad if narrow else gx1 - sum(measure(k, "sans", fs) + 16 for k, _ in keys) - 14
+    for label, ink in keys:
+        c.rect(x, key_y - 9, 10, 10, 3, ink, hair=False)
+        c.text(x + 16, key_y, label, "sans", fs, "soft")
+        x += 16 + measure(label, "sans", fs) + 14
 
-    bottom = row_y(NODES[-1]) + row_h
-    c.text(px + 16, py + (30 if pw >= 400 else 28), "ai-cluster-scheduler", "mono", lbl + 0.5, "soft")
-    c.text(xnow, top - 12, "now", "mono", lbl, "muted", "middle")
-    c.text(lane_x + lane_w / 2, top - 12, "queue", "mono", lbl, "muted", "middle")
-    c.text(xnow - 8, bottom + 20, "ran", "mono", lbl, "muted", "end")
-    c.text(xnow + 8, bottom + 20, "planned", "mono", lbl, "muted")
-    for i, node in enumerate(NODES):
-        # the label lights up when the scheduler sends a job to this node
-        c.text(px + 16, row_y(node) + 13, node, "mono", lbl, "muted", extra=f' class="n{i}"')
+    row_y = lambda m: py + top + m * (row + gap) + (6 if m >= 4 else 0)
+    for m in range(6):
+        c.add(f'<rect x="{gx0}" y="{row_y(m)}" width="{gx1 - gx0:.1f}" height="{row}" rx="4" fill="{t["hair"]}" fill-opacity="0.04"/>')
+    c.text(px + pad, row_y(0) + row * 0.5 + 4.5, "CPU", "sans", fs, "muted")
+    c.text(px + pad, row_y(4) + row * 0.5 + 4.5, "GPU", "sans", fs, "muted")
 
-    # faint lanes so empty time still reads as a node with free capacity
-    for node in NODES:
-        c.add(f'<rect x="{gx0}" y="{row_y(node)}" width="{gx1 - gx0:.1f}" height="{row_h}" rx="4" '
-              f'fill="{t["hair"]}" fill-opacity="0.035"/>')
+    cy, base = py + y_chart, py + y_chart + chart
+    c.text(px + pad, cy - 12 - (18 if narrow else 0), "Jobs waiting", "sans", fs, "soft")
+    keys = [("first come, first served", t["muted"]), ("my agent", t["text"])]
+    x = px + pad if narrow else gx1 - sum(measure(k, "sans", fs) + 20 for k, _ in keys) - 14
+    for label, ink in keys:
+        c.add(f'<path d="M{x:.1f} {cy - 16}h14" stroke="{ink}" stroke-width="2.5" stroke-linecap="round"/>')
+        c.text(x + 20, cy - 12, label, "sans", fs, "soft")
+        x += 20 + measure(label, "sans", fs) + 14
+    c.add(f'<path d="M{gx0} {base + 0.5}H{gx1}" stroke="{t["hair"]}" stroke-opacity="0.14"/>')
 
-    # the scrolling timeline, drawn twice: run jobs left of now (solid), planned jobs right of it (outlined)
-    def tile_jobs(planned):
-        out = []
-        for copy in (0, 1):
-            for node, jobs in JOBS.items():
-                y = row_y(node)
-                for s, l, k in jobs:
-                    x = gx0 + (s + copy * TILE) * unit
-                    wj = l * unit - 2
-                    if k == "q":
-                        # placed by the scheduler: accent while planned, then it runs like any other job
-                        fill, extra = (t["accent"], ' fill-opacity="0.85"') if planned else (t["job"][2], "")
-                    elif planned:
-                        fill = t["job"][k]
-                        extra = (f' fill-opacity="0.35" stroke="{t["hair"]}" stroke-opacity="0.16"')
-                    else:
-                        fill, extra = t["job"][k], ""
-                    out.append(f'<rect x="{x:.1f}" y="{y}" width="{wj:.1f}" height="{row_h}" rx="4" fill="{fill}"{extra}/>')
-        return "".join(out)
+    # a job lands as an outline the moment it is placed...
+    c.add('<g class="a z">')
+    blocks = []
+    seen = defaultdict(int)
+    for n, (m, kind, start, stop) in enumerate(RUN["agent"]["jobs"]):
+        ink = t["accent"] if kind == "gpu" else t["cpu"]
+        box = f'x="{gx0 + start * unit + 0.75:.1f}" y="{row_y(m)}" width="{(stop - start) * unit - 1.5:.1f}" height="{row}" rx="{min(4, (stop - start) * unit / 3):.1f}" fill="{ink}"'
+        at = LEAD + start / end * SWEEP - 0.3 + 0.05 * seen[start]
+        seen[start] += 1
+        css.append(f"@keyframes j{n}{{0%,{pct(at)}{{opacity:0;transform:translateY(-9px)}}{pct(at + 0.45)},100%{{opacity:1;transform:none}}}}"
+                   f".j{n}{{animation:j{n} {LOOP}s {EASE} infinite}}")
+        c.add(f'<rect class="a j{n}" {box} fill-opacity="0.26"/>')
+        blocks.append(f"<rect {box}/>")
 
-    band_y, band_h = top - 4, bottom - top + 8
-    c.add('<defs>'
-          f'<linearGradient id="fade" x1="{gx0}" x2="{gx0 + 20}" y1="0" y2="0" gradientUnits="userSpaceOnUse">'
-          '<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>'
-          f'<mask id="past" maskUnits="userSpaceOnUse"><rect x="{gx0}" y="{band_y}" width="{xnow - gx0:.1f}" height="{band_h}" fill="url(#fade)"/></mask>'
-          f'<clipPath id="plan"><rect x="{xnow:.1f}" y="{band_y}" width="{gx1 - xnow:.1f}" height="{band_h}"/></clipPath>'
-          '</defs>')
-    c.add(f'<g mask="url(#past)"><g class="tl">{tile_jobs(False)}</g></g>')
-    c.add(f'<g clip-path="url(#plan)"><g class="tl">{tile_jobs(True)}</g></g>')
-    css.append(f".tl{{animation:tl {PERIOD}s linear infinite}}"
-               f"@keyframes tl{{to{{transform:translateX({-TILE * unit:.2f}px)}}}}")
-    c.add(f'<line x1="{xnow:.1f}" y1="{top - 6}" x2="{xnow:.1f}" y2="{bottom + 6}" '
-          f'stroke="{t["text"]}" stroke-opacity="0.45"/>')
-
-    # the queue lane: three jobs waiting; the head is picked, its node lights up, and it drops into the timeline
-    step = PERIOD / 3
-    chip_h, chip_gap, pad = 12, 10, 10
-    c.rect(lane_x, top - 4, lane_w, 3 * chip_h + 2 * chip_gap + 2 * pad, 8, t["card"])
-    slot_y = [top - 4 + pad + i * (chip_h + chip_gap) for i in range(3)]  # head, second, third
-    move, pick, fly = 0.6, 1.6, 0.8
-    for i, (node, s, l) in enumerate(_queue_jobs()):
-        # job i enters the timeline's right edge when the tile has scrolled s units: t = s / TILE * PERIOD
-        arrive = (s / TILE) * PERIOD % PERIOD
-        delay = f"{arrive - PERIOD:.2f}s"
-        cw = min(l * unit, lane_w - 20)
-        cx, cy = lane_x + 10, slot_y[i]       # where the chip rests when motion is reduced
-        ty = row_y(node) + (row_h - chip_h) / 2
-        d = [0, slot_y[2] - cy, slot_y[1] - cy, slot_y[0] - cy]
-        tr = lambda dx, dy: f"transform:translate({dx:.1f}px,{dy:.1f}px)"
-        css.append(_keyframes(f"q{i}m", [
-            (0, tr(0, d[1])), (move, tr(0, d[1])),                    # joins at the back
-            (step, tr(0, d[1])), (step + move, tr(0, d[2])),          # moves up
-            (2 * step, tr(0, d[2])), (2 * step + move, tr(0, d[3])),  # reaches the head
-            (PERIOD - fly, tr(0, d[3])), (PERIOD, tr(gx1 - cx, ty - cy)),  # placed on its node
-        ]))
-        css.append(_keyframes(f"q{i}o", [(0, "opacity:0"), (move, "opacity:1"),
-                                          (PERIOD - 0.25, "opacity:1"), (PERIOD, "opacity:0")]))
-        css.append(_keyframes(f"q{i}f", [(0, f"fill:{t['job'][2]}"), (PERIOD - pick, f"fill:{t['job'][2]}"),
-                                          (PERIOD - pick + 0.3, f"fill:{t['accent']}"), (PERIOD, f"fill:{t['accent']}")]))
-        css.append(f".q{i}{{animation:q{i}m {PERIOD}s {ease} {delay} infinite,"
-                   f"q{i}o {PERIOD}s linear {delay} infinite,q{i}f {PERIOD}s linear {delay} infinite}}")
-        c.add(f'<rect class="q{i}" x="{cx:.1f}" y="{cy}" width="{cw:.1f}" height="{chip_h}" rx="3" fill="{t["job"][2]}"/>')
-
-        # the chosen node: its label turns accent from the pick until the job has landed
-        n = NODES.index(node)
-        lit = f"fill:{t['accent']}"
-        css.append(_keyframes(f"n{n}", [(0, lit), (1.2, lit), (1.6, f"fill:{t['muted']}"),
-                                        (PERIOD - pick, f"fill:{t['muted']}"), (PERIOD - pick + 0.3, lit), (PERIOD, lit)]))
-        css.append(f".n{n}{{animation:n{n} {PERIOD}s linear {delay} infinite}}")
-
-    css.append("@media (prefers-reduced-motion:reduce){.tl,[class^=q],[class^=n]{animation:none}}")
-    c.add(f"<style>{''.join(css)}</style>")
+    # ...and fills as time passes. The chart of waiting jobs is uncovered by the same sweep.
+    most = max(RUN["fifo"]["waiting"] + RUN["agent"]["waiting"])
+    lines = []
+    for who, ink, area, width in (("fifo", t["muted"], 0.16, 1.5), ("agent", t["text"], 0.20, 2)):
+        d, last = "", None
+        for step, v in enumerate(RUN[who]["waiting"] + [0]):
+            if v != last:
+                y = base - v / most * chart
+                d += f"M{gx0} {y:.1f}" if last is None else f"H{gx0 + step * unit:.1f}V{y:.1f}"
+                last = v
+        d += f"H{gx1:.1f}"
+        lines.append(f'<path d="{d}V{base}H{gx0}Z" fill="{ink}" fill-opacity="{area}"/>'
+                     f'<path d="{d}" fill="none" stroke="{ink}" stroke-width="{width}" stroke-linejoin="round"/>')
+    # The window (.w) slides right while its contents (.i) slide back, so they stand still as they are uncovered.
+    y0, wide = py + top - 6, gx1 - gx0
+    c.add(f'<defs><clipPath id="plot"><rect x="{gx0 - 1}" y="{y0}" width="{wide + 2:.1f}" height="{base - y0 + 1}"/></clipPath></defs>')
+    c.add(f'<g clip-path="url(#plot)"><g class="a w"><g clip-path="url(#plot)"><g class="a i">{"".join(blocks)}{"".join(lines)}</g></g></g></g></g>')
+    c.add(f'<g class="a p"><path d="M{gx1:.1f} {y0}V{row_y(5) + row + 5}M{gx1:.1f} {cy - 5}V{base}" stroke="{t["text"]}" stroke-opacity="0.6" stroke-width="1.25"/></g>')
+    for name, sign in (("w", -1), ("i", 1)):
+        css.append(f"@keyframes {name}{{0%,{pct(LEAD)}{{transform:translateX({sign * (wide + 2):.2f}px)}}{pct(LEAD + SWEEP)},100%{{transform:none}}}}"
+                   f".{name}{{animation:{name} {LOOP}s linear infinite}}")
+    css.append(f"@keyframes z{{0%,{pct(LOOP - FADE)}{{opacity:1}}100%{{opacity:0}}}}.z{{animation:z {LOOP}s linear infinite}}")
+    css.append(f"@keyframes p{{0%{{transform:translateX({-wide:.2f}px);opacity:0}}{pct(LEAD)}{{transform:translateX({-wide:.2f}px);opacity:1}}"
+               f"{pct(LEAD + SWEEP)}{{transform:none;opacity:1}}{pct(LEAD + SWEEP + 0.3)},100%{{transform:none;opacity:0}}}}"
+               f".p{{opacity:0;animation:p {LOOP}s linear infinite}}")
+    return css
 
 
 # sizes of the stacked hero (phone and tablet): name, role, headline, headline line height
-HERO_STACK = {360: (32, 16, 16.5, 25), 560: (38, 17, 18, 27)}
+HERO_STACK = {360: (38, 16, 16.5, 25), 560: (50, 19, 19, 29)}
 
 
 def hero_card(theme, w=900):
     t = THEMES[theme]
     role = f'{CFG["role"]}, {CFG["location"].split(",")[0]}'
-    if w >= 700:
-        # desktop: text left, centred against the scheduler panel on the right
-        h = 300
-        c = Card(w, h, theme)
-        px, py, pw = 424, 24, 452
-        scheduler_panel(c, t, px, py, pw, 11)
-        lines = wrap(CFG["headline"], "sans", 15, 352, 5)
-        block = 40 + 32 + 16 + len(lines) * 24
-        y0 = py + (PANEL_H - block) / 2 + 34
-        c.text(32, y0, CFG["name"], "display", 40)
-        c.text(32, y0 + 32, role, "medium", 16, "soft")
-        for i, line in enumerate(lines):
-            c.text(32, y0 + 72 + i * 24, line, "sans", 15, "soft")
-        return c.render()
-
-    # phone and tablet: text on top, the scheduler panel below it at full width
-    name_s, role_s, body_s, lh = HERO_STACK[w]
-    lines = wrap(CFG["headline"], "sans", body_s, w - 48, 7)
-    y_name = 28 + name_s * 0.8
-    y_role = y_name + role_s + 14
-    y_body = y_role + 14 + lh
-    py = y_body + (len(lines) - 1) * lh + 28
-    pad = 12 if w < 500 else 24
-    h = int(py + panel_height(w - 2 * pad) + pad)
+    if w >= 700:  # desktop: text left, centred against the panel on the right
+        pw, pad, x = 484, 20, 36
+        px, py = w - pw - pad, pad
+        name_s, role_s, body_s, lh = 54, 17, 16.5, 26
+        lines = wrap(CFG["headline"], "sans", body_s, px - x - 28, 6)
+        h = panel_height(pw) + 2 * pad
+        block = name_s * 0.72 + 38 + 40 + (len(lines) - 1) * lh
+        y_name = (h - block) / 2 + name_s * 0.72
+        y_role, y_body = y_name + 38, y_name + 78
+    else:  # phone and tablet: text on top, the panel below it at full width
+        name_s, role_s, body_s, lh = HERO_STACK[w]
+        pad, x = (12, 24) if w < 500 else (20, 28)
+        pw, px = w - 2 * pad, pad
+        lines = wrap(CFG["headline"], "sans", body_s, w - 2 * x, 7)
+        y_name = 30 + name_s * 0.8
+        y_role = y_name + role_s + 14
+        y_body = y_role + 14 + lh
+        py = int(y_body + (len(lines) - 1) * lh + 28)
+        h = py + panel_height(pw) + pad
     c = Card(w, h, theme)
-    c.text(24, y_name, CFG["name"], "display", name_s)
-    c.text(24, y_role, role, "medium", role_s, "soft")
+    css = scheduler_panel(c, t, px, py, pw, 13)
+
+    # the text rises in once, one line after the other
+    enter = lambda i: f' class="a r" style="animation-delay:{i * 0.07:.2f}s"'
+    c.text(x, y_name, CFG["name"], "display", name_s, extra=enter(0))
+    c.text(x, y_role, role, "medium", role_s, "accent", extra=enter(1))
     for i, line in enumerate(lines):
-        c.text(24, y_body + i * lh, line, "sans", body_s, "soft")
-    scheduler_panel(c, t, pad, py, w - 2 * pad, 12)
+        c.text(x, y_body + i * lh, line, "sans", body_s, "soft", extra=enter(2 + i))
+    css.append(f"@keyframes r{{from{{opacity:0;transform:translateY(10px)}}}}.r{{animation:r .6s {EASE} backwards}}"
+               "@media (prefers-reduced-motion:reduce){.a{animation:none!important}}")
+    c.add(f"<style>{''.join(css)}</style>")
     return c.render()
 
 
@@ -711,13 +671,13 @@ ICONS = {
 }
 
 
-def button_card(kind, label, theme):
+def button_card(kind, label, theme, main=False):
     t = THEMES[theme]
     w = int(measure(label, "medium", 14) + 64)
     c = Card(w, 44, theme, frame=False)
-    c.rect(0.5, 0.5, w - 1, 43, 10, t["raised"])
-    c.add(f'<g transform="translate(18 14) scale(0.667)" fill="{t["soft"]}"><path d="{ICONS[kind]}"/></g>')
-    c.text(44, 27, label, "medium", 14)
+    c.rect(0.5, 0.5, w - 1, 43, 10, t["text"] if main else t["raised"], hair=not main)
+    c.add(f'<g transform="translate(18 14) scale(0.667)" fill="{t["card"] if main else t["soft"]}"><path d="{ICONS[kind]}"/></g>')
+    c.text(44, 27, label, "medium", 14, "card" if main else "text")
     return c.render()
 
 
@@ -747,8 +707,8 @@ def table(rows):
 def readme(projects):
     L = CFG["links"]
     buttons = []
-    if L.get("linkedin"): buttons.append(picture("button-linkedin.svg", "LinkedIn", L["linkedin"], height=44))
     if L.get("email"): buttons.append(picture("button-email.svg", f'Email {L["email"]}', f'mailto:{L["email"]}', height=44))
+    if L.get("linkedin"): buttons.append(picture("button-linkedin.svg", "LinkedIn", L["linkedin"], height=44))
     buttons_html = "\n  ".join(buttons)
 
     # no space between the cards: two at 50% fill a row exactly, so their edges line up with the hero
@@ -849,7 +809,7 @@ def main():
         if CFG["links"].get("linkedin"):
             files[f"{theme}/button-linkedin.svg"] = button_card("linkedin", "LinkedIn", theme)
         if CFG["links"].get("email"):
-            files[f"{theme}/button-email.svg"] = button_card("email", CFG["links"]["email"], theme)
+            files[f"{theme}/button-email.svg"] = button_card("email", CFG["links"]["email"], theme, main=True)
     for name, svg in files.items():
         path = ASSETS / name
         path.parent.mkdir(parents=True, exist_ok=True)

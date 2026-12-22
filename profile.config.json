@@ -3,12 +3,12 @@
   "name": "Omar Aqel",
   "role": "Software engineering student",
   "location": "Jerusalem, Israel",
-  "headline": "I build systems in C, machine learning models in Python, and full-stack products with React and Firebase. My graduation project teaches an RL agent to schedule cluster jobs.",
-  "summary": "Final-year Software Engineering student in Jerusalem. I co-built a web platform that a non-profit uses every day, built a churn model that explains each of its predictions, and I'm working on a reinforcement-learning scheduler for computing clusters.",
+  "headline": "I build systems in C, machine learning models in Python, and full-stack products with React and Firebase.",
+  "summary": "I co-built a web platform that a non-profit uses every day and a churn model that explains each of its predictions. For my graduation project, I'm teaching a reinforcement-learning agent to schedule jobs on a computing cluster.",
   "links": {
     "github": "https://github.com/Omar-Aqel",
     "linkedin": "https://www.linkedin.com/in/omar-aqel-710328343/",
-    "email": "Omaraqel253@gmail.com"
+    "email": "omaraqel253@gmail.com"
   },
   "projects": [
     {
@@ -17,7 +17,7 @@
       "kind": "Graduation project",
       "period": "2026 – Present",
       "status": "In progress",
-      "summary": "An RL agent that schedules jobs on a simulated CPU/GPU cluster, tested against five classic policies. Team of two.",
+      "summary": "Early version of an RL agent that schedules jobs on a simulated CPU/GPU cluster. Team of two.",
       "stack": [
         "Python",
         "Gymnasium",
@@ -27,7 +27,7 @@
       "bullets": [
         "Simulator of a heterogeneous CPU/GPU cluster, modeled as a Markov decision process and driven by real job traces from the college's computing cluster.",
         "Five baseline policies (FIFO, SJF, type-aware Greedy, SmartGreedy, EASY Backfilling) behind a shared policy interface.",
-        "MaskablePPO agent trained for 1.5 million steps. On 20 unseen workloads it had the shortest average wait (6.1 time steps, against 7.6 for SJF, the best baseline) and the highest average reward.",
+        "Early version of the agent (MaskablePPO), trained for 1.5 million steps. On 20 unseen workloads it had the shortest average wait (6.1 time steps, against 7.6 for SJF, the best baseline) and the highest average reward.",
         "Evaluation across multiple random seeds, reporting makespan, waiting time and slowdown with 95% confidence intervals; automated tests with pytest.",
         "Streamlit dashboard that replays any policy step by step and compares all of them."
       ],
@@ -61,7 +61,7 @@
             15.01
           ]
         ],
-        "alt": "Chart: jobs wait 6.1 time steps on average with the RL agent, 7.6 with the best classic policy."
+        "alt": "Chart: with the early RL agent, jobs wait 6.1 time steps on average, against 7.6 with the best classic policy."
       }
     },
     {
@@ -316,7 +316,7 @@
   "exclude_repos": [
     "Omar-Aqel"
   ],
-  "hero_caption": "Illustration of my graduation project, the AI Cluster Scheduler",
+  "hero_caption": "Animation of a real run: an early version of my reinforcement-learning agent schedules 35 jobs on four CPUs and two GPUs, and fewer jobs wait than with first come, first served.",
   "exclude_languages": [
     "Jupyter Notebook"
   ]

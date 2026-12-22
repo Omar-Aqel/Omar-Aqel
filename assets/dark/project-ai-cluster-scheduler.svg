@@ -28,8 +28,8 @@
 <text x="22.0" y="254.0" font-family="PDisplay, Geist, Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="500" font-size="20" fill="#e9edf2" letter-spacing="-0.30">AI Cluster Scheduler</text>
 <text x="414.0" y="254.0" font-family="PSans, Geist, Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="400" font-size="13" fill="#a3adbb" text-anchor="end">In progress</text>
 <circle cx="335.1" cy="249.5" r="3.5" fill="#d9ad55"/>
-<text x="22.0" y="282.0" font-family="PSans, Geist, Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="400" font-size="14" fill="#a3adbb">An RL agent that schedules jobs on a simulated CPU/GPU</text>
-<text x="22.0" y="303.0" font-family="PSans, Geist, Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="400" font-size="14" fill="#a3adbb">cluster, tested against five classic policies. Team of two.</text>
+<text x="22.0" y="282.0" font-family="PSans, Geist, Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="400" font-size="14" fill="#a3adbb">Early version of an RL agent that schedules jobs on a</text>
+<text x="22.0" y="303.0" font-family="PSans, Geist, Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="400" font-size="14" fill="#a3adbb">simulated CPU/GPU cluster. Team of two.</text>
 <line x1="22" y1="321" x2="414" y2="321" stroke="#e9edf2" stroke-opacity="0.09"/>
 <text x="414.0" y="346.0" font-family="PSans, Geist, Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="500" font-size="13" fill="#5fd6c4" text-anchor="end">View code</text>
 <text x="22.0" y="346.0" font-family="PSans, Geist, Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="400" font-size="13" fill="#7c8696">Python, Gymnasium, Reinforcement learning</text>
