@@ -10,6 +10,7 @@ on:
       - "profile.config.json"
       - "scripts/**"
       - "fonts/**"
+      - "media/**"
       - ".github/workflows/update-profile.yml"
 
 permissions:
@@ -34,9 +35,7 @@ jobs:
 
       - name: Generate cards from live GitHub data
         env:
-          # Optional: add a PROFILE_TOKEN secret (a classic token with read:user)
-          # to include private contributions in the counts.
-          GITHUB_TOKEN: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_LOGIN: ${{ github.repository_owner }}
         run: python scripts/generate_profile.py
 

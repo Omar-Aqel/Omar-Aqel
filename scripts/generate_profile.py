@@ -25,7 +25,7 @@ Requires: fonttools  (pip install fonttools)
 
 Visual direction follows unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
 """
-import base64, datetime as dt, io, json, os, re, shutil, sys, urllib.request
+import base64, datetime as dt, io, json, os, shutil, sys, urllib.request
 from collections import defaultdict
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -88,13 +88,19 @@ def measure(text, key, size):
 
 
 def wrap(text, key, size, max_w, max_lines):
-    words, lines, cur = (text or "").split(), [], ""
-    for word in words:
-        trial = f"{cur} {word}".strip()
+    # a hyphenated word too wide for a line may break after its hyphens
+    words = []
+    for word in (text or "").split():
+        parts = word.replace("-", "-\0").split("\0") if measure(word, key, size) > max_w else [word]
+        words += [(part, i > 0) for i, part in enumerate(parts) if part]
+    lines, cur = [], ""
+    for word, glued in words:
+        trial = cur + word if glued else f"{cur} {word}".strip()
         if measure(trial, key, size) <= max_w:
             cur = trial
             continue
-        lines.append(cur)
+        if cur:
+            lines.append(cur)
         cur = word
         if len(lines) == max_lines:
             last = lines[-1]
@@ -114,9 +120,10 @@ def esc(s):
 
 # ----------------------------------------------------------------------------- card builder
 class Card:
-    def __init__(self, w, h, theme, frame=True, radius=16, margin=0):
+    def __init__(self, w, h, theme, frame=True, radius=16, margin=0, left=0, right=0):
         self.w, self.h, self.t = w, h, THEMES[theme]
         self.margin = margin  # transparent space under the card, so stacked cards breathe
+        self.left, self.right = left, right  # transparent gutters, so a pair of 50% cards keeps the page's edges
         self.frame, self.radius = frame, radius
         self.parts, self.used = [], defaultdict(set)
 
@@ -149,7 +156,8 @@ class Card:
             opts = ft_subset.Options()
             opts.flavor = "woff"
             opts.layout_features = ["kern"]
-            tt = TTFont(ROOT / "fonts" / FONTS[key][0])
+            # no fresh timestamp in the font, or every daily run would rewrite every card
+            tt = TTFont(ROOT / "fonts" / FONTS[key][0], recalcTimestamp=False)
             sub = ft_subset.Subsetter(opts)
             sub.populate(text="".join(chars) + " ")
             sub.subset(tt)
@@ -165,28 +173,21 @@ class Card:
         if self.frame:
             frame = (f'<rect x="0.5" y="0.5" width="{self.w-1}" height="{self.h-1}" rx="{self.radius}" fill="{self.t["card"]}" '
                      f'stroke="{self.t["hair"]}" stroke-opacity="{self.t["hair_o"] + 0.03}"/>')
-        th = self.h + self.margin
-        return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{th}" viewBox="0 0 {self.w} {th}" role="img">\n'
-                f'<defs><style>{self._fontface()}</style></defs>\n{frame}\n' + "\n".join(self.parts) + "\n</svg>\n")
+        tw, th = self.left + self.w + self.right, self.h + self.margin
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{tw}" height="{th}" viewBox="0 0 {tw} {th}" role="img">\n'
+                f'<defs><style>{self._fontface()}</style></defs>\n<g transform="translate({self.left} 0)">\n{frame}\n'
+                + "\n".join(self.parts) + "\n</g>\n</svg>\n")
 
 
 # ----------------------------------------------------------------------------- GitHub data
 QUERY = """
 query($login: String!) {
   user(login: $login) {
-    name login
-    followers { totalCount }
-    repositories(first: 100, ownerAffiliations: OWNER, privacy: PUBLIC, isFork: false,
-                 orderBy: {field: PUSHED_AT, direction: DESC}) {
-      totalCount
+    repositories(first: 100, ownerAffiliations: OWNER, privacy: PUBLIC, isFork: false) {
       nodes {
-        name url description stargazerCount pushedAt isArchived
-        languages(first: 10, orderBy: {field: SIZE, direction: DESC}) { totalSize edges { size node { name } } }
+        name url isArchived
+        languages(first: 10, orderBy: {field: SIZE, direction: DESC}) { edges { size node { name } } }
       }
-    }
-    contributionsCollection {
-      totalCommitContributions totalPullRequestContributions
-      contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }
     }
   }
 }"""
@@ -206,32 +207,8 @@ def github(login, token):
 
 
 # ----------------------------------------------------------------------------- derived values
-def days_since(iso):
-    return (TODAY - dt.date.fromisoformat(iso[:10])).days if iso else None
-
-
-def ago(iso):
-    d = days_since(iso)
-    if d is None:
-        return ""
-    if d <= 0: return "today"
-    if d == 1: return "yesterday"
-    if d < 30: return f"{d} days ago"
-    if d < 60: return "a month ago"
-    if d < 365: return f"{d // 30} months ago"
-    return f"{d // 365} year{'s' if d >= 730 else ''} ago"
-
-
 def nice_date(d):
     return f"{d.strftime('%b')} {d.day}, {d.year}"
-
-
-def fmt(n):
-    return f"{n:,}"
-
-
-def plural(n, word, many=None):
-    return f"{fmt(n)} {word if n == 1 else (many or word + 's')}"
 
 
 def languages(repos):
@@ -434,80 +411,242 @@ def hero_card(theme, w=900):
     return c.render()
 
 
+# ----------------------------------------------------------------------------- project pictures
+# Every project card opens with a picture of the project itself: a real screenshot from
+# media/ or a drawing of its real numbers. Each draws into the box (0, 0, w, h) of card c;
+# size is "l", "m" or "s", and a phone tile ("s") is too small for labels.
+
+def picture_file(c, w, h, name, size):
+    """media/<name>-<size>.webp, embedded: an SVG inside an <img> cannot load other files."""
+    data = base64.b64encode((ROOT / "media" / f"{name}-{size}.webp").read_bytes()).decode()
+    c.add(f'<image width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice" href="data:image/webp;base64,{data}"/>')
+
+
+def picture_waits(c, w, h, data, size):
+    """Bars: average job wait per scheduling policy, the trained agent in the accent."""
+    t, small = c.t, size == "s"
+    pad = 16 if small else 22
+    top = 14 if small else (52 if size == "l" else 40)
+    pitch = (h - top - (14 if small else 16)) / len(data["rows"])
+    bar_h = pitch * (0.62 if small else 0.55)
+    x0 = pad if small else pad + 96
+    span = w - pad - x0 - (0 if small else 34)
+    most = max(v for _, v in data["rows"])
+    if not small:
+        c.text(pad, 32 if size == "l" else 26, data["title"], "sans", 13, "soft")
+    for i, (name, v) in enumerate(data["rows"]):
+        y = top + i * pitch
+        c.rect(x0, y + (pitch - bar_h) / 2, span * v / most, bar_h, 3, t["accent"] if i == 0 else t["job"][2], hair=False)
+        if not small:
+            base = y + pitch / 2 + 4.5
+            c.text(pad, base, name, "medium" if i == 0 else "sans", 13, "text" if i == 0 else "soft")
+            c.text(x0 + span * v / most + 8, base, f"{v:.1f}", "medium" if i == 0 else "sans", 13, "text" if i == 0 else "soft")
+
+
+def picture_dots(c, w, h, data, size):
+    """One dot per customer who left: caught by default, caught after tuning, missed."""
+    t, small = c.t, size == "s"
+    pad = 16 if small else 22
+    counts = [n for _, n in data["groups"]]
+    rows = 11
+    cols = -(-sum(counts) // rows)
+    pitch = (w - 2 * pad) / cols
+    top = (h - rows * pitch) / 2 if small else (48 if size == "l" else 38)
+    r = pitch * 0.34
+    at = [(pad + (i // rows + 0.5) * pitch, top + (i % rows + 0.5) * pitch) for i in range(sum(counts))]
+    styles = [f'stroke="{t["accent"]}" stroke-opacity="0.42"', f'stroke="{t["accent"]}"', f'stroke="{t["amber"]}"']
+    start = 0
+    for n, style in zip(counts, styles):
+        d = "".join(f"M{x:.1f} {y:.1f}h0" for x, y in at[start:start + n])
+        c.add(f'<path d="{d}" {style} stroke-width="{2 * r:.2f}" stroke-linecap="round"/>')
+        start += n
+    if small:
+        return
+    c.text(pad, 32 if size == "l" else 26, data["title"], "sans", 13, "soft")
+    x, y = pad, h - (15 if size == "l" else 12)
+    groups = data["groups"] if size == "l" else data["groups_short"]
+    inks = [(t["accent"], 0.42), (t["accent"], 1), (t["amber"], 1)] if size == "l" else [(t["accent"], 1), (t["amber"], 1)]
+    for (label, n), (ink, o) in zip(groups, inks):
+        c.add(f'<circle cx="{x + 4}" cy="{y - 4.5}" r="4" fill="{ink}" fill-opacity="{o}"/>')
+        label = f"{n} {label}"
+        c.text(x + 13, y, label, "sans", 13, "soft")
+        x += 13 + measure(label, "sans", 13) + 16
+
+
+# graph.txt from the project, replayed with its own rules: a traveler rests DWELL seconds on
+# every node, an edge of weight w takes w * STEP seconds, and a node holds one traveler.
+GRAPH_EDGES = {(0, 1): 10, (0, 2): 3, (1, 3): 2, (2, 1): 4, (2, 3): 8, (3, 4): 5}
+GRAPH_AT = {0: (0.10, 0.50), 1: (0.40, 0.24), 2: (0.34, 0.78), 3: (0.66, 0.50), 4: (0.90, 0.50)}
+TRAVELERS = [(0, 4), (1, 4), (2, 3)]
+DWELL, STEP = 1.0, 0.3
+
+
+def shortest(a, b):
+    best, todo = {}, [(0, [a])]
+    while todo:
+        cost, path = min(todo)
+        todo.remove((cost, path))
+        if path[-1] == b:
+            return path
+        if best.setdefault(path[-1], cost) < cost:
+            continue
+        todo += [(cost + w, path + [v]) for (u, v), w in GRAPH_EDGES.items() if u == path[-1] and v not in path]
+
+
+def replay():
+    """For each traveler, [(arrives, leaves, node)]. First to reach a node takes it; the next one waits outside."""
+    paths = [shortest(a, b) for a, b in TRAVELERS]
+    stops = [[(0.0, DWELL, p[0])] for p in paths]
+    free = {p[0]: DWELL for p in paths}  # when each node is next empty
+    while any(len(s) < len(p) for s, p in zip(stops, paths)):
+        reach = [(stops[i][-1][1] + STEP * GRAPH_EDGES[(p[len(stops[i]) - 1], p[len(stops[i])])], i)
+                 for i, p in enumerate(paths) if len(stops[i]) < len(p)]
+        at, i = min(reach)
+        node = paths[i][len(stops[i])]
+        at = max(at, free.get(node, 0))
+        stops[i].append((at, at + DWELL, node))
+        free[node] = at + DWELL
+    return stops
+
+
+def picture_graph(c, w, h, data, size):
+    t, small = c.t, size == "s"
+    r, dot = (8, 5) if small else ((12, 7.5) if size == "l" else (11, 7))
+    xy = {n: (w * x, h * y) for n, (x, y) in GRAPH_AT.items()}
+    for (a, b), weight in GRAPH_EDGES.items():
+        (x1, y1), (x2, y2) = xy[a], xy[b]
+        d = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
+        ux, uy = (x2 - x1) / d, (y2 - y1) / d
+        ex, ey = x2 - ux * (r + 4), y2 - uy * (r + 4)
+        c.add(f'<path d="M{x1 + ux * r:.1f} {y1 + uy * r:.1f}L{ex:.1f} {ey:.1f}'
+              f'M{ex - ux * 6 - uy * 3.5:.1f} {ey - uy * 6 + ux * 3.5:.1f}L{ex:.1f} {ey:.1f}L{ex - ux * 6 + uy * 3.5:.1f} {ey - uy * 6 - ux * 3.5:.1f}" '
+              f'fill="none" stroke="{t["muted"]}" stroke-opacity="0.6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>')
+        if not small:
+            c.text((x1 + x2) / 2, (y1 + y2) / 2 + 4.5, weight, "mono", 12, "soft", "middle",
+                   extra=f' stroke="{t["raised"]}" stroke-width="7" stroke-linejoin="round" paint-order="stroke"')
+    for n, (x, y) in xy.items():
+        c.add(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{t["card"]}" stroke="{t["muted"]}" stroke-width="1.5"/>')
+        if not small:
+            c.text(x, y + (r + 17 if n == 2 else -r - 8), n, "mono", 12, "soft", "middle")
+
+    stops = replay()
+    fade = 0.4
+    end = max(s[-1][1] for s in stops) + 0.6
+    loop = end + fade
+    css, inks = [], [t["accent"], t["amber"], t["text"]]
+    still = 1.45  # the moment shown when motion is reduced: all three are between nodes
+    for i, s in enumerate(stops):
+        frames, rest = [], None
+        for k, (arrive, leave, node) in enumerate(s):
+            x, y = xy[node]
+            frames.append((arrive, x, y))
+            frames.append((leave if k + 1 < len(s) else end + fade, x, y))
+            if k + 1 < len(s):
+                nx, ny = xy[s[k + 1][2]]
+                travel = STEP * GRAPH_EDGES[(node, s[k + 1][2])]
+                if s[k + 1][0] > leave + travel + 0.01:  # node taken: stop at its edge until it is free
+                    d = ((nx - x) ** 2 + (ny - y) ** 2) ** 0.5
+                    q = 1 - (r + dot + 3) / d
+                    frames.append((leave + travel * q, x + (nx - x) * q, y + (ny - y) * q))
+                    frames.append((s[k + 1][0] - travel * (1 - q), x + (nx - x) * q, y + (ny - y) * q))
+        for (ta, xa, ya), (tb, xb, yb) in zip(frames, frames[1:]):
+            if ta <= still <= tb and rest is None:
+                q = (still - ta) / (tb - ta) if tb > ta else 0
+                rest = (xa + (xb - xa) * q, ya + (yb - ya) * q)
+        pct = lambda s_: f"{s_ / loop * 100:.2f}%"
+        gone = s[-1][1]  # done: fades out and leaves the node to the next one
+        css.append(f"@keyframes f{i}{{0%{{opacity:0}}{pct(fade)}{{opacity:1}}{pct(gone - fade)}{{opacity:1}}{pct(gone)}{{opacity:0}}100%{{opacity:0}}}}"
+                   f".t{i} circle{{animation:f{i} {loop:.2f}s linear infinite}}")
+        css.append(f"@keyframes t{i}{{" + "".join(f"{pct(a)}{{transform:translate({x:.1f}px,{y:.1f}px)}}" for a, x, y in frames) + "}")
+        css.append(f".t{i}{{transform:translate({rest[0]:.1f}px,{rest[1]:.1f}px);animation:t{i} {loop:.2f}s linear infinite}}")
+        c.add(f'<g class="t{i}"><circle r="{dot}" fill="{inks[i]}"/></g>')
+    css.append("@media (prefers-reduced-motion:reduce){[class^=t],[class^=t] circle{animation:none}}")
+    c.add(f"<style>{''.join(css)}</style>")
+
+
+def picture_stack(c, w, h, data, size):
+    """No picture given: the tools it is built with, set large."""
+    fs, pad = {"l": (26, 22), "m": (22, 18), "s": (15, 14)}[size]
+    for i, line in enumerate(wrap(", ".join(data["stack"]), "display", fs, w - 2 * pad, 3)):
+        c.text(pad, pad + fs + i * fs * 1.3, line, "display", fs, "muted")
+
+
+def draw_picture(c, p, theme, w, h, size):
+    pic = p.get("picture") or {"type": "stack", "stack": p["stack"]}
+    c.add(f'<clipPath id="pic"><path d="M1 {h}V{c.radius}A{c.radius - 1} {c.radius - 1} 0 0 1 {c.radius} 1H{w - c.radius}'
+          f'A{c.radius - 1} {c.radius - 1} 0 0 1 {w - 1} {c.radius}V{h}Z"/></clipPath><g clip-path="url(#pic)">')
+    c.rect(0, 0, w, h, 0, c.t["raised"], hair=False)
+    if pic["type"] == "file":
+        picture_file(c, w, h, pic["file"].replace("{theme}", theme), size)
+    else:
+        {"waits": picture_waits, "dots": picture_dots, "graph": picture_graph, "stack": picture_stack}[pic["type"]](c, w, h, pic, size)
+    c.add("</g>")
+    c.hairline(1, h, w - 1)
+
+
 # ----------------------------------------------------------------------------- project cards
+# Two cards share a row at 50% each; the space between them is inside the SVGs.
+# w: card width, gap: space between two cards, title/body: font sizes, lines: longest summary (0 = none)
+CARD = {
+    "l": {"w": 436, "gap": 16, "pad": 22, "title": 20, "body": 14, "lh": 21, "lines": 3, "foot": 13},
+    "m": {"w": 320, "gap": 12, "pad": 18, "title": 20, "body": 15, "lh": 22, "lines": 5, "foot": 14},
+    "s": {"w": 200, "gap": 10, "pad": 14, "title": 18, "body": 0, "lh": 0, "lines": 0, "foot": 14.5},
+}
+
+
 def status_color(t, p):
     return {"Live": t["accent"], "In progress": t["amber"]}.get(p["status"], t["muted"])
 
 
-def project_card(p, theme):
-    """Desktop card: two cards side by side, each at 49% of the README column."""
-    t = THEMES[theme]
-    w, h = 436, 216
-    c = Card(w, h, theme, radius=14, margin=12)
-    c.text(24, 36, f'{p["kind"]}, {p["period"]}', "sans", 13, "muted")
-    sw = measure(p["status"], "sans", 13)
-    c.dot(w - 24 - sw - 12, 31.5, status_color(t, p))
-    c.text(w - 24, 36, p["status"], "sans", 13, "soft", "end")
-    c.text(24, 68, p["title"], "display", 21)
-    for i, line in enumerate(wrap(p["summary"], "sans", 14, w - 48, 2)):
-        c.text(24, 94 + i * 20, line, "sans", 14, "soft")
-    if p.get("result"):
-        c.rect(24, 128, 3, 16, 1.5, t["accent"], hair=False)
-        c.text(36, 140.5, wrap(p["result"], "mono", 12.5, w - 60, 1)[0], "mono", 12.5, "text")
-    c.text(24, 168, wrap(", ".join(p["stack"]), "sans", 13, w - 48, 1)[0], "sans", 13, "muted")
-    c.hairline(24, h - 36, w - 24)
-    c.text(24, h - 13, p["footer"], "sans", 13, "muted")
-    c.text(w - 24, h - 13, p["cta"], "medium", 13, "accent", "end")
-    return c.render()
+def title_lines(p, size):
+    s = CARD[size]
+    room = s["w"] - 2 * s["pad"]
+    if size == "l":  # the status sits on the title's first line
+        room -= measure(p["status"], "sans", 13) + 20
+    return wrap(p["title"], "display", s["title"], room, 3)
 
 
-MID_W, TILE_W = 320, 200
+def summary_lines(p, size):
+    s = CARD[size]
+    return wrap(p["summary"], "sans", s["body"], s["w"] - 2 * s["pad"], s["lines"]) if s["lines"] else []
 
 
-def mid_layout(projects):
-    """Tablet card: status and period, title, summary, footer. One height for every card."""
-    tl = max(len(wrap(p["title"], "display", 22, MID_W - 40, 2)) for p in projects)
-    sl = max(len(wrap(p["summary"], "sans", 15, MID_W - 40, 4)) for p in projects)
-    y_title = 70
-    h = int(y_title + (tl - 1) * 27 + 30 + (sl - 1) * 22 + 22 + 44)
-    return {"tl": tl, "sl": sl, "y_title": y_title, "h": h}
+def card_layout(projects, size):
+    """One height for every card of a size, from the card with the most text."""
+    s = CARD[size]
+    pic = s["w"] // 2
+    y_title = pic + s["title"] + 16
+    text = max((len(title_lines(p, size)) - 1) * s["title"] * 1.22
+               + (s["lh"] * len(summary_lines(p, size)) + 7 if s["lines"] else 0) for p in projects)
+    return {"pic": pic, "y_title": y_title, "h": int(y_title + text + 18 + 40)}
 
 
-def mid_card(p, theme, L):
-    t = THEMES[theme]
-    w, h = MID_W, L["h"]
-    c = Card(w, h, theme, radius=14, margin=12)
-    c.dot(24, 31.5, status_color(t, p))
-    c.text(36, 36, p["status"], "sans", 14, "soft")
-    c.text(w - 20, 36, p["period"], "sans", 14, "muted", "end")
-    title = wrap(p["title"], "display", 22, w - 40, L["tl"])
+def project_card(p, theme, size, L, side):
+    t, s = THEMES[theme], CARD[size]
+    w, h, pad = s["w"], L["h"], s["pad"]
+    c = Card(w, h, theme, radius=14 if size != "s" else 12, margin=8,
+             left=s["gap"] // 2 if side else 0, right=0 if side else s["gap"] // 2)
+    draw_picture(c, p, theme, w, L["pic"], size)
+    title = title_lines(p, size)
     for i, line in enumerate(title):
-        c.text(20, L["y_title"] + i * 27, line, "display", 22)
-    y_sum = L["y_title"] + (len(title) - 1) * 27 + 30
-    for i, line in enumerate(wrap(p["summary"], "sans", 15, w - 40, L["sl"])):
-        c.text(20, y_sum + i * 22, line, "sans", 15, "soft")
-    c.hairline(20, h - 40, w - 20)
-    c.text(20, h - 15, p["footer_short"], "sans", 14, "muted")
-    c.text(w - 20, h - 15, p["cta"], "medium", 14, "accent", "end")
-    return c.render()
-
-
-def tile_layout(projects):
-    """Phone tile: status, title, action. The full text is in "Project details" below the cards."""
-    tl = max(len(wrap(p["title"], "display", 20, TILE_W - 36, 3)) for p in projects)
-    return {"tl": tl, "h": int(64 + (tl - 1) * 25 + 22 + 40)}
-
-
-def tile_card(p, theme, L):
-    t = THEMES[theme]
-    w, h = TILE_W, L["h"]
-    c = Card(w, h, theme, radius=12, margin=10)
-    c.dot(22, 29.5, status_color(t, p))
-    c.text(32, 34, p["status"], "sans", 14, "soft")
-    for i, line in enumerate(wrap(p["title"], "display", 20, w - 36, L["tl"])):
-        c.text(18, 64 + i * 25, line, "display", 20)
-    c.hairline(18, h - 38, w - 18)
-    c.text(18, h - 14, p["cta"], "medium", 14.5, "accent")
+        c.text(pad, L["y_title"] + i * s["title"] * 1.22, line, "display", s["title"])
+    if size == "l":
+        c.text(w - pad, L["y_title"], p["status"], "sans", 13, "soft", "end")
+        c.dot(w - pad - measure(p["status"], "sans", 13) - 11, L["y_title"] - 4.5, status_color(t, p))
+    if s["lines"]:
+        y = L["y_title"] + (len(title) - 1) * s["title"] * 1.22 + s["lh"] + 7
+        for i, line in enumerate(summary_lines(p, size)):
+            c.text(pad, y + i * s["lh"], line, "sans", s["body"], "soft")
+    c.hairline(pad, h - 40, w - pad)
+    if size == "s":
+        c.text(pad, h - 15, p["cta"], "medium", s["foot"], "accent")
+        return c.render()
+    c.text(w - pad, h - 15, p["cta"], "medium", s["foot"], "accent", "end")
+    room = w - 2 * pad - measure(p["cta"], "medium", s["foot"]) - 16
+    stack = list(p["stack"])
+    while len(stack) > 1 and measure(", ".join(stack), "sans", s["foot"]) > room:
+        stack.pop()  # the full list is in "Project details"
+    c.text(pad, h - 15, ", ".join(stack), "sans", s["foot"], "muted")
     return c.render()
 
 
@@ -601,114 +740,73 @@ def responsive(name, alt, href, width):
     return "".join(out)
 
 
-def readme(ctx):
-    L, P = CFG["links"], ctx["projects"]
-    login = CFG["login"]
-    repos_url = f"https://github.com/{login}?tab=repositories"
+def table(rows):
+    return "<table>\n" + "\n".join(f"<tr><td><b>{esc(k).replace(' ', '&nbsp;')}</b></td><td>{v}</td></tr>" for k, v in rows) + "\n</table>"
 
+
+def readme(projects):
+    L = CFG["links"]
     buttons = []
     if L.get("linkedin"): buttons.append(picture("button-linkedin.svg", "LinkedIn", L["linkedin"], height=44))
     if L.get("email"): buttons.append(picture("button-email.svg", f'Email {L["email"]}', f'mailto:{L["email"]}', height=44))
     buttons_html = "\n  ".join(buttons)
 
-    facts = "\n".join(f"<tr><td><b>{esc(k)}</b></td><td>{esc(v)}</td></tr>" for k, v in CFG["facts"])
-    on_gh = (f'<tr><td><b>On GitHub</b></td><td><a href="https://github.com/{login}">'
-             f'{plural(ctx["total"], "contribution")}</a> in the last year</td></tr>')
-
-    now = "\n".join(f"- **{k}:** {v}" for k, v in CFG.get("now", []))
-    if ctx["latest"]:
-        r = ctx["latest"]
-        now += f'\n- **Latest push:** [{r["name"]}]({r["url"]}), {ago(r["pushedAt"])}'
-
-    cards = "\n  ".join(responsive(f'project-{p["slug"]}.svg', f'{p["title"]}: {p["summary"]}', p["href"], "49%")
-                        for p in P)
+    # no space between the cards: two at 50% fill a row exactly, so their edges line up with the hero
+    cards = "".join(responsive(f'project-{p["slug"]}.svg', f'{p["title"]}: {p["summary"]} {p.get("picture", {}).get("alt", "")}'.strip(), p["href"], "50%")
+                    for p in projects)
 
     details = []
-    for p in P:
+    for p in projects:
         links = []
         if p.get("link"): links.append(f'[{p.get("link_label", "Live site")}]({p["link"]})')
-        if p.get("repo_url") or p.get("code"): links.append(f'[Code]({p.get("repo_url") or p["code"]})')
+        if p.get("repo_url") or p.get("code"): links.append(f'[{p.get("code_label", "Code")}]({p.get("repo_url") or p["code"]})')
         meta = f'{p["kind"]}, {", ".join(p["stack"])}, {p["period"]}' + (f' · {" · ".join(links)}' if links else "")
-        bullets = "\n".join(f"- {b}" for b in p.get("bullets", [])) or f'- {p["summary"]}'
+        bullets = "\n".join(f"- {b}" for b in p["bullets"])
         details.append(f'#### {p["title"]}\n{meta}\n\n{bullets}')
 
-    edu = CFG["education"]
-    edu_lines = "\n".join(f"- **{k}:** {v}" for k, v in edu["highlights"])
-    skills = "\n".join(f'<tr><td><b>{esc(g)}</b></td><td>{esc(", ".join(items))}</td></tr>' for g, items in CFG["skills"])
-    vol = "\n\n".join(f'**{v["role"]}**, {v["org"]}, {v["period"]}  \n{v["detail"]}' for v in CFG.get("volunteering", []))
+    skills = table((g, esc(", ".join(items))) for g, items in CFG["skills"])
+    background = table((k, esc(v)) for k, v in CFG["background"])
 
-    return f'''<!-- Generated by scripts/generate_profile.py from profile.config.json. Edit that file, not this one. -->
+    return f"""<!-- Generated by scripts/generate_profile.py from profile.config.json. Edit that file, not this one. -->
 
-<p align="center">
+<p>
   {responsive("hero.svg", f'{CFG["name"]}, {CFG["role"]} in {CFG["location"]}. ' + CFG.get("hero_caption", ""), L.get("linkedin") or L["github"], "100%")}
 </p>
 
-<p align="center">
+<p>
   {buttons_html}
 </p>
 
-## About
-
 {CFG["summary"]}
-
-<table>
-{facts}
-{on_gh}
-</table>
-
-## Right now
-
-{now}
 
 ## Projects
 
-<p align="center">
+<p>
   {cards}
 </p>
 
 <details>
-<summary>Project details</summary>
+<summary><b>What I built in each project</b></summary>
 
 {(chr(10) * 2).join(details)}
 
 </details>
 
-## Education
-
-**{edu["degree"]}**, {edu["school"]}, {edu["period"]}
-
-{edu_lines}
-
 ## Skills
 
-<table>
 {skills}
-</table>
 
-<p align="center">
-  {responsive("languages.svg", "Share of each language in my public repositories", repos_url, "100%")}
+<p>
+  {responsive("languages.svg", "Share of each language in my public repositories", f'https://github.com/{CFG["login"]}?tab=repositories', "100%")}
 </p>
 
-## Volunteering
+## Background
 
-{vol}
-
----
-
-<p align="center">{CFG["closing"]}</p>
-
-<p align="center">
-  {buttons_html}
-</p>
-
-<p align="center"><sub>The numbers on this page refresh every day from GitHub. Last update {nice_date(TODAY)}</sub></p>
-'''
+{background}
+"""
 
 
 # ----------------------------------------------------------------------------- main
-STALE_DAYS = 60  # a repository untouched this long shows "Public repository", not "updated 5 months ago"
-
-
 def main():
     login = os.environ.get("GITHUB_LOGIN") or CFG["login"]
     if "--fixture" in sys.argv:
@@ -720,7 +818,6 @@ def main():
     skip = {n.lower() for n in CFG.get("exclude_repos", [])} | {login.lower()}
     repos = [r for r in u["repositories"]["nodes"] if r["name"].lower() not in skip and not r.get("isArchived")]
     by_name = {r["name"].lower(): r for r in u["repositories"]["nodes"]}
-    cal = u["contributionsCollection"]["contributionCalendar"]
 
     projects = []
     for p in CFG["projects"]:
@@ -728,38 +825,27 @@ def main():
         repo = by_name.get((p.get("repo") or "").lower())
         if repo:
             p["repo_url"] = repo["url"]
-            stars = f'{plural(repo["stargazerCount"], "star")}, ' if repo["stargazerCount"] else ""
-            if days_since(repo["pushedAt"]) > STALE_DAYS:
-                p["footer"] = f'{stars}public repository'
-            else:
-                p["footer"] = f'{stars}updated {ago(repo["pushedAt"])}'
-            p["footer"] = p["footer"][0].upper() + p["footer"][1:]
-            p["footer_short"] = p["footer"]
-            p["cta"], p["href"] = "View code", repo["url"]
-        elif p.get("link"):
-            p["footer"] = p["footer_short"] = re.sub(r"^https?://|/$", "", p["link"])
-            p["cta"], p["href"] = "Open site", p["link"]
+        if repo or not p.get("link"):
+            cta, p["href"] = "View code", p.get("repo_url") or p.get("code") or CFG["links"]["github"]
         else:
-            p["footer"] = "Private repository, demo on request"
-            p["footer_short"] = "Private repository"
-            p["cta"], p["href"] = "Contact me", CFG["links"].get("linkedin") or CFG["links"]["github"]
+            cta, p["href"] = "Open site", p["link"]
+        p.setdefault("cta", cta)
         projects.append(p)
 
     langs = languages(repos)
     if ASSETS.exists():
         shutil.rmtree(ASSETS)  # assets are generated only, so stale cards never linger
-    mid_l, tile_l = mid_layout(projects), tile_layout(projects)
+    layouts = {size: card_layout(projects, size) for size in CARD}
     files = {}
     for theme in THEMES:
         for size, w in HERO_W.items():
             sub = "" if size == "l" else f"{size}/"
             files[f"{theme}/{sub}hero.svg"] = hero_card(theme, w)
             files[f"{theme}/{sub}languages.svg"] = languages_card(langs, theme, w)
-        for p in projects:
-            name = f'project-{p["slug"]}.svg'
-            files[f"{theme}/{name}"] = project_card(p, theme)
-            files[f"{theme}/m/{name}"] = mid_card(p, theme, mid_l)
-            files[f"{theme}/s/{name}"] = tile_card(p, theme, tile_l)
+        for i, p in enumerate(projects):
+            for size, L in layouts.items():
+                sub = "" if size == "l" else f"{size}/"
+                files[f'{theme}/{sub}project-{p["slug"]}.svg'] = project_card(p, theme, size, L, i % 2)
         if CFG["links"].get("linkedin"):
             files[f"{theme}/button-linkedin.svg"] = button_card("linkedin", "LinkedIn", theme)
         if CFG["links"].get("email"):
@@ -767,11 +853,11 @@ def main():
     for name, svg in files.items():
         path = ASSETS / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(svg, encoding="utf-8")
+        path.write_text(svg, encoding="utf-8", newline="\n")
 
-    ctx = {"projects": projects, "total": cal["totalContributions"], "latest": repos[0] if repos else None}
-    (ROOT / "README.md").write_text(readme(ctx), encoding="utf-8")
-    print(f"Wrote {len(files)} cards · {ctx['total']} contributions")
+    (ROOT / "README.md").write_text(readme(projects), encoding="utf-8", newline="\n")
+    print(f"Wrote {len(files)} cards")
+    sys.stdout.reconfigure(errors="replace")  # a Windows console may not have every letter
     for t in dict.fromkeys(TRUNCATED):
         print("Cut short:", t)
 

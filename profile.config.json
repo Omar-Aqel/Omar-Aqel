@@ -4,36 +4,12 @@
   "role": "Software engineering student",
   "location": "Jerusalem, Israel",
   "headline": "I build systems in C, machine learning models in Python, and full-stack products with React and Firebase. My graduation project teaches an RL agent to schedule cluster jobs.",
-  "summary": "Final-year Software Engineering student in Jerusalem. I co-built a web platform that a non-profit uses every day, built an end-to-end churn model that explains each of its predictions, and I'm now building a reinforcement-learning scheduler for computing clusters.",
-  "facts": [
-    [
-      "Based in",
-      "Jerusalem, Israel"
-    ],
-    [
-      "Studying",
-      "B.Sc. Software Engineering, Azrieli College of Engineering (JCE), 2024 – 2027"
-    ],
-    [
-      "Languages",
-      "Arabic (native), Hebrew (fluent), English (professional)"
-    ]
-  ],
+  "summary": "Final-year Software Engineering student in Jerusalem. I co-built a web platform that a non-profit uses every day, built a churn model that explains each of its predictions, and I'm working on a reinforcement-learning scheduler for computing clusters.",
   "links": {
     "github": "https://github.com/Omar-Aqel",
     "linkedin": "https://www.linkedin.com/in/omar-aqel-710328343/",
     "email": "Omaraqel253@gmail.com"
   },
-  "now": [
-    [
-      "Building",
-      "AI Cluster Scheduler, an RL agent for CPU/GPU job scheduling (graduation project)"
-    ],
-    [
-      "Studying",
-      "Parallel & Distributed Computing"
-    ]
-  ],
   "projects": [
     {
       "slug": "ai-cluster-scheduler",
@@ -41,20 +17,52 @@
       "kind": "Graduation project",
       "period": "2026 – Present",
       "status": "In progress",
-      "summary": "A CPU/GPU cluster simulator built on real job traces to train an RL scheduler. Two-person team.",
+      "summary": "An RL agent that schedules jobs on a simulated CPU/GPU cluster, tested against five classic policies. Team of two.",
       "stack": [
         "Python",
-        "Reinforcement learning"
+        "Gymnasium",
+        "Reinforcement learning",
+        "Streamlit"
       ],
       "bullets": [
         "Simulator of a heterogeneous CPU/GPU cluster, modeled as a Markov decision process and driven by real job traces from the college's computing cluster.",
-        "Baseline policies (FIFO, SJF, type-aware Greedy, EASY Backfilling) behind a shared policy interface.",
+        "Five baseline policies (FIFO, SJF, type-aware Greedy, SmartGreedy, EASY Backfilling) behind a shared policy interface.",
+        "MaskablePPO agent trained for 1.5 million steps. On 20 unseen workloads it had the shortest average wait (6.1 time steps, against 7.6 for SJF, the best baseline) and the highest average reward.",
         "Evaluation across multiple random seeds, reporting makespan, waiting time and slowdown with 95% confidence intervals; automated tests with pytest.",
-        "Next phase: a deep RL agent (Deep Q-Learning, PUCT) benchmarked against the baselines.",
-        "The repository is private for now. Code and a demo are available on request."
+        "Streamlit dashboard that replays any policy step by step and compares all of them."
       ],
-      "private": true,
-      "result": "4 baselines: FIFO, SJF, Greedy, EASY Backfilling"
+      "code": "https://github.com/MohammadTbakhy/AI-Cluster-Scheduler",
+      "picture": {
+        "type": "waits",
+        "title": "Average wait per job, in time steps",
+        "rows": [
+          [
+            "RL agent",
+            6.11
+          ],
+          [
+            "SJF",
+            7.61
+          ],
+          [
+            "SmartGreedy",
+            7.71
+          ],
+          [
+            "Greedy",
+            8.08
+          ],
+          [
+            "FIFO",
+            12.27
+          ],
+          [
+            "EASY",
+            15.01
+          ]
+        ],
+        "alt": "Chart: jobs wait 6.1 time steps on average with the RL agent, 7.6 with the best classic policy."
+      }
     },
     {
       "slug": "customer-churn-ml",
@@ -79,7 +87,35 @@
         "Explains every prediction with SHAP, grouped back to business features, and turns the top drivers into retention actions.",
         "FastAPI service with validated requests, a three-page Streamlit app, 22 pytest tests, Docker and CI on GitHub Actions."
       ],
-      "result": "Recall 79% → 92% after threshold tuning"
+      "picture": {
+        "type": "dots",
+        "title": "374 customers who left, one dot each",
+        "groups": [
+          [
+            "caught by default",
+            296
+          ],
+          [
+            "more after tuning",
+            49
+          ],
+          [
+            "missed",
+            29
+          ]
+        ],
+        "groups_short": [
+          [
+            "caught",
+            345
+          ],
+          [
+            "missed",
+            29
+          ]
+        ],
+        "alt": "Chart: of 374 customers who left, the tuned model catches 345 and misses 29."
+      }
     },
     {
       "slug": "bookstore-qa-automation",
@@ -90,7 +126,7 @@
       "repo": "bookstore-qa-automation",
       "link": "https://omar-aqel.github.io/bookstore-qa-automation/",
       "link_label": "Test report",
-      "summary": "A Java test framework and the small online bookstore it tests, run in CI on every push.",
+      "summary": "125 unit, API and UI tests in Java for an online bookstore I built to test, run in CI on every push.",
       "stack": [
         "Java",
         "JUnit 5",
@@ -105,7 +141,11 @@
         "GitHub Actions runs the suite on every push and publishes an Allure report with each HTTP request and response, and a screenshot of any failed UI test.",
         "Test plan, test cases traced to the automated tests, and a bug report template, kept next to the code."
       ],
-      "result": "125 tests: 32 unit, 77 API, 16 UI"
+      "picture": {
+        "type": "file",
+        "file": "bookstore-qa-automation",
+        "alt": "Screenshot: the bookstore's catalog and a cart with a coupon."
+      }
     },
     {
       "slug": "mitchabrim",
@@ -127,7 +167,11 @@
         "Admin dashboard connected to live Firestore data, plus an accessibility widget."
       ],
       "code": "https://github.com/jce-kehila-2026/kehila2026-Mitchabrim",
-      "result": "3 portals: public site, admin, volunteers"
+      "picture": {
+        "type": "file",
+        "file": "mitchabrim",
+        "alt": "Screenshot: the home page of the live site, in Hebrew."
+      }
     },
     {
       "slug": "graph-simulator",
@@ -148,7 +192,10 @@
         "POSIX semaphores in shared memory (mmap) enforce one traveler per node.",
         "User-space scheduler comparing FCFS and SJF for waiting time and starvation."
       ],
-      "result": "One process per traveler, FCFS vs SJF"
+      "picture": {
+        "type": "graph",
+        "alt": "Animation: three travelers cross a weighted graph, one at a time on each node."
+      }
     },
     {
       "slug": "node",
@@ -157,7 +204,7 @@
       "period": "2026",
       "status": "Windows app",
       "repo": "Node-App",
-      "summary": "A trilingual Arabic/English/Hebrew productivity app (tasks, expenses, calendar, habits) that works fully offline.",
+      "summary": "A private productivity app in Arabic, English and Hebrew for tasks, expenses, calendar and habits. Works offline.",
       "stack": [
         "React",
         "Electron",
@@ -167,24 +214,15 @@
         "Trilingual Arabic/English/Hebrew productivity app covering tasks, expenses, calendar and habits, running fully offline.",
         "Windows installer with automatic background updates through GitHub Releases."
       ],
-      "result": "Tasks, expenses, calendar and habits, offline"
+      "cta": "Get the app",
+      "code_label": "Installer",
+      "picture": {
+        "type": "file",
+        "file": "node",
+        "alt": "Screenshot: the app's Overview page."
+      }
     }
   ],
-  "education": {
-    "degree": "B.Sc. Software Engineering",
-    "school": "Azrieli College of Engineering, Jerusalem",
-    "period": "2024 – 2027 (expected)",
-    "highlights": [
-      [
-        "Top grades",
-        "Programming over the Internet (100), Mathematical Logic (100), Software Systems Security (95), Software Project Management (94)"
-      ],
-      [
-        "Coursework",
-        "Operating Systems, Algorithms, Data Structures, Databases, Machine Learning"
-      ]
-    ]
-  },
   "skills": [
     [
       "Programming",
@@ -249,15 +287,32 @@
       ]
     ]
   ],
-  "volunteering": [
-    {
-      "role": "Youth Mentor",
-      "org": "Perach Project",
-      "period": "2025 – 2026",
-      "detail": "Mentored two school students, including special-needs support, for a full year (about 4 hours a week)."
-    }
+  "background": [
+    [
+      "Degree",
+      "B.Sc. Software Engineering, Azrieli College of Engineering, Jerusalem, 2024 – 2027 (expected)"
+    ],
+    [
+      "Studying now",
+      "Parallel & Distributed Computing"
+    ],
+    [
+      "Top grades",
+      "Programming over the Internet (100), Mathematical Logic (100), Software Systems Security (95), Software Project Management (94)"
+    ],
+    [
+      "Coursework",
+      "Operating Systems, Algorithms, Data Structures, Databases, Machine Learning"
+    ],
+    [
+      "Languages",
+      "Arabic (native), Hebrew (fluent), English (professional)"
+    ],
+    [
+      "Volunteering",
+      "Youth Mentor, Perach Project, 2025 – 2026. Mentored two school students, including special-needs support, for a full year (about 4 hours a week)."
+    ]
   ],
-  "closing": "I enjoy working with people who care about the details, share the context, and ship something useful.",
   "exclude_repos": [
     "Omar-Aqel"
   ],
