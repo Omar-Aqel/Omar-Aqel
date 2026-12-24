@@ -3,7 +3,7 @@
 <g transform="translate(0 0)">
 <rect x="0.5" y="0.5" width="899" height="103" rx="14" fill="#f6f8fa" stroke="#14181f" stroke-opacity="0.13"/>
 <text x="24.0" y="36.0" font-family="PSans, Geist, Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="500" font-size="14" fill="#14181f">Code in my public repositories</text>
-<text x="876.0" y="36.0" font-family="PSans, Geist, Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="400" font-size="12.5" fill="#6b7487" text-anchor="end">Measured on Dec 23, 2026</text>
+<text x="876.0" y="36.0" font-family="PSans, Geist, Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="400" font-size="12.5" fill="#6b7487" text-anchor="end">Measured on Dec 24, 2026</text>
 <clipPath id="bar"><rect x="24" y="52" width="852" height="8" rx="4"/></clipPath><g clip-path="url(#bar)">
 <rect x="24.0" y="52.0" width="852.0" height="8.0" rx="0" fill="#dde2e9"/>
 <rect x="24.0" y="52.0" width="363.8" height="8.0" rx="0" fill="#0d7d6f"/>
